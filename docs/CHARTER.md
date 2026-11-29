@@ -44,15 +44,17 @@ are tuned by eye in "show detection scores". A repeatable accuracy number on rea
 change provable, without touching the app or the owner's photos.
 
 Acceptance criteria:
-1. `sh demo/fetch-hagrid.sh` downloads the HaGRID test annotations to a git-ignored folder and checks them against
+1. **AC-1** `node demo/fetch-hagrid.mjs` downloads the HaGRID test annotations to a git-ignored folder and checks them against
    a pinned sha256. `git status --porcelain` shows no data files afterwards.
-2. `node demo/eval-hagrid.js` exits 0. It prints, for the 5 mapped gestures, the sample count, precision and recall,
+2. **AC-2** `node demo/eval-hagrid.js` exits 0. It prints, for the 5 mapped gestures, the sample count, precision and recall,
    plus the false-trigger rate on unmapped classes.
-3. `node demo/eval-hagrid.js --check` exits non-zero if any number is below the thresholds the owner agrees in
+3. **AC-3** `node demo/eval-hagrid.js --check` exits non-zero if any number is below the thresholds the owner agrees in
    question 1.
-4. `npm test` still passes, and `git diff --stat master -- assets/ app.js` is empty: measurement only, no app
+4. **AC-4** `npm test` still passes, and `git diff --stat master -- assets/ app.js` is empty: measurement only, no app
    change.
-5. `docs/DEMO.md` gives the commands from 2. and what the output means, and cites HaGRID.
+5. **AC-5** `docs/DEMO.md` gives the commands from 2. and what the output means, and cites HaGRID.
+
+`bash demo/acceptance.sh` runs these five and prints `PASS|FAIL AC-n`.
 
 Next milestones:
 - **M2 "Phone smoke test" (proposed):** headless mobile-viewport fake-camera run (success criteria 3, 4) in CI.
