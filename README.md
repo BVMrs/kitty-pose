@@ -42,3 +42,6 @@ No build step. Serve the folder over http(s) (camera access needs a secure conte
 python3 -m http.server 8000      # http://localhost:8000
 npm test                         # gesture and meme logic (node --test)
 ```
+
+Every demo (gesture eval, face-clip replay, offline and snap checks) has an in-depth page in
+[docs/demos/](docs/demos/README.md).

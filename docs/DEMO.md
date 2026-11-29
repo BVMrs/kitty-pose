@@ -1,5 +1,7 @@
 Status: partial — the app runs in the browser; the M1 HaGRID gesture eval and the M2 face-clip dump run (no `--check` thresholds yet; all 3 labelled clips pass); offline after one visit (asks for persistent storage; Safari on an iPhone not checked yet); the shared meme keeps what the live view shows (both checked in headless Chromium).
 
+In-depth pages for every demo (concepts, exact commands, sample results, limits): [demos/README.md](demos/README.md).
+
 ```sh
 node demo/fetch-hagrid.mjs        # HaGRIDv2 test annotations (~105 MB) into ~/.cache/agent-data/kitty-pose/hagrid-v2
 node demo/eval-hagrid.js          # handFeatures() on 201k real hands: recall, precision, false triggers (~12 s)
