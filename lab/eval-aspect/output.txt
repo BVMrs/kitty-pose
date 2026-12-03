@@ -1,0 +1,13 @@
+n {"thumbsUp":4940,"shaka":4936,"fist":4877,"pointing":4939,"openPalm":9970}
+aspect=1 (today's eval)    thumbsUp 84.9  shaka 53.7  fist 94.5  pointing 98.9  openPalm 50.3 | max |gap to true| pts: 12.9
+fixed .75 (3:4)            thumbsUp 96.0  shaka 64.5  fist 96.0  pointing 99.0  openPalm 41.1 | max |gap to true| pts: 7.9
+fixed .5625 (9:16)         thumbsUp 98.5  shaka 72.5  fist 96.7  pointing 99.0  openPalm 28.8 | max |gap to true| pts: 20.3
+true image aspect          thumbsUp 97.7  shaka 62.1  fist 96.3  pointing 99.0  openPalm 49.0 | max |gap to true| pts: 0.0
+bin aspect .7-.8  thumbsUp 87(3524)  shaka 50(3608)  fist 94(3453)  pointing 99(3594)  openPalm 55(7080)
+bin aspect >=1.2  thumbsUp 98(980)  shaka 73(952)  fist 97(999)  pointing 99(909)  openPalm 27(1992)
+bin aspect <.7    thumbsUp 16(334)  shaka 38(269)  fist 95(320)  pointing 99(327)  openPalm 65(693)
+bin aspect .8-1.2 thumbsUp 98(102)  shaka 52(107)  fist 94(105)  pointing 100(109)  openPalm 54(205)
+bin true i .7-.8  thumbsUp 98(3524)  shaka 63(3608)  fist 96(3453)  pointing 99(3594)  openPalm 49(7080)
+bin true i >=1.2  thumbsUp 97(980)  shaka 60(952)  fist 97(999)  pointing 99(909)  openPalm 48(1992)
+bin true i <.7    thumbsUp 98(334)  shaka 64(269)  fist 98(320)  pointing 99(327)  openPalm 48(693)
+bin true i .8-1.2 thumbsUp 98(102)  shaka 53(107)  fist 94(105)  pointing 100(109)  openPalm 54(205)
