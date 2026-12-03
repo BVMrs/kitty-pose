@@ -1,0 +1,20 @@
+replica identical to demo/eval-hagrid.js on 175871 hands
+
+baseline   thumbsUp shaka fist pointing openPalm falseTrigger
+            84.9  53.7  94.5  98.9  50.3   5.1
+
+per-constant sweep: worst metric drop in points (gesture recall down / false-trigger up)
+const       x0.8   x0.9  x0.95  x0.97  x0.99  x1.01  x1.03  x1.05   x1.1   x1.2
+ext          1.9    1.1    0.5    0.3    0.1    0.0    0.1    0.1    1.1   58.5
+th           0.8    0.5    0.3    0.2    0.0    0.5    1.9    4.0   15.6   65.2
+thIdx        5.3    3.0    1.6    1.0    0.5    0.9    3.7    5.9   11.7   22.8
+up           0.5    0.3    0.1    0.1    0.0    0.2    1.2    2.0    5.2   14.3
+
+gate = fail if any recall falls (or false trigger rises) by more than MARGIN points vs the baseline
+margin 0.5 pt: catches 25/40 single-constant changes; smallest caught per constant: ext ±10%, th ±1%, thIdx ±1%, up ±3%
+margin 1 pt: catches 19/40 single-constant changes; smallest caught per constant: ext ±10%, th ±3%, thIdx ±3%, up ±3%
+margin 2 pt: catches 13/40 single-constant changes; smallest caught per constant: ext ±20%, th ±5%, thIdx ±3%, up ±5%
+margin 3 pt: catches 11/40 single-constant changes; smallest caught per constant: ext ±20%, th ±5%, thIdx ±3%, up ±10%
+margin 5 pt: catches 9/40 single-constant changes; smallest caught per constant: ext ±20%, th ±10%, thIdx ±5%, up ±10%
+
+charter bars on the baseline (recall >= .85, false trigger <= 10%): thumbsUp FAIL, shaka FAIL, fist ok, pointing ok, openPalm FAIL , FT ok
