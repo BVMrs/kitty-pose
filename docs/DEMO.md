@@ -1,5 +1,7 @@
 Status: partial — the app runs in the browser; the M1 HaGRID gesture eval and the M2 face-clip dump run (no `--check` thresholds yet; all 3 labelled clips pass); offline after one visit (asks for persistent storage; Safari on an iPhone not checked yet); the shared meme keeps what the live view shows (both checked in headless Chromium).
 
+In-depth pages for every demo (concepts, exact commands, sample results, limits): [demos/README.md](demos/README.md).
+
 ```sh
 node demo/fetch-hagrid.mjs        # HaGRIDv2 test annotations (~105 MB) into ~/.cache/agent-data/kitty-pose/hagrid-v2
 node demo/eval-hagrid.js          # handFeatures() on 201k real hands: recall, precision, false triggers (~12 s)
@@ -9,6 +11,12 @@ python3 -m http.server 8000       # then open http://localhost:8000 (camera need
 node demo/offline-check.mjs       # headless Chromium: one online visit, then reload with no network (~30 s)
 node demo/snap-check.mjs          # headless Chromium: the snap keeps the live view's window, 3 frame sizes (~40 s)
 ```
+
+## Acceptance check
+`bash demo/acceptance.sh` (about 15 s with a warm cache; the HaGRID annotations are cached in `$AGENT_DATA/kitty-pose/`,
+default `~/.cache/agent-data/`) runs every M1 acceptance criterion of `docs/CHARTER.md` section 4 and prints one line
+each: `PASS AC-n <description>` or `FAIL AC-n <description> (<why>)`. It always runs all five and exits 0 only when all
+pass. AC-3 (`--check` thresholds) fails until the owner agrees the accuracy bar (charter question 1); it is never faked.
 
 ## The app
 Serve the folder, open it on a phone-sized viewport (or a 2024 iPhone over HTTPS), allow the camera, and make a pose:
