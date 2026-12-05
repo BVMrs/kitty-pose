@@ -1,0 +1,37 @@
+blink = close/hold/open ms, peak 1.0; fraction of 200 random phases that ever shows zzz
+neutral  30fps normal 70/40/100                 zzz   0%  mean shown    0 ms  max sleepy ema 0.68
+neutral  30fps slow 100/100/150                 zzz   0%  mean shown    0 ms  max sleepy ema 0.92
+neutral  30fps long 120/250/150                 zzz 100%  mean shown  767 ms  max sleepy ema 0.99
+neutral  30fps hold 150/450/150                 zzz 100%  mean shown  933 ms  max sleepy ema 1.00
+neutral  30fps laugh-squeeze peak .7 hold 400   zzz 100%  mean shown  800 ms  max sleepy ema 0.60
+neutral  30fps heavy lid peak .6 hold 800       zzz   0%  mean shown    0 ms  max sleepy ema 0.20
+neutral  15fps normal 70/40/100                 zzz   0%  mean shown    0 ms  max sleepy ema 0.40
+neutral  15fps slow 100/100/150                 zzz   0%  mean shown    0 ms  max sleepy ema 0.78
+neutral  15fps long 120/250/150                 zzz 100%  mean shown  800 ms  max sleepy ema 0.91
+neutral  15fps hold 150/450/150                 zzz 100%  mean shown 1000 ms  max sleepy ema 0.98
+neutral  15fps laugh-squeeze peak .7 hold 400   zzz 100%  mean shown  733 ms  max sleepy ema 0.58
+neutral  15fps heavy lid peak .6 hold 800       zzz   0%  mean shown    0 ms  max sleepy ema 0.20
+laugh    30fps normal 70/40/100                 zzz   0%  mean shown    0 ms  max sleepy ema 0.68
+laugh    30fps slow 100/100/150                 zzz   0%  mean shown    0 ms  max sleepy ema 0.92
+laugh    30fps long 120/250/150                 zzz 100%  mean shown  333 ms  max sleepy ema 0.99
+laugh    30fps hold 150/450/150                 zzz 100%  mean shown  516 ms  max sleepy ema 1.00
+laugh    30fps laugh-squeeze peak .7 hold 400   zzz   0%  mean shown    0 ms  max sleepy ema 0.60
+laugh    30fps heavy lid peak .6 hold 800       zzz   0%  mean shown    0 ms  max sleepy ema 0.20
+laugh    15fps normal 70/40/100                 zzz   0%  mean shown    0 ms  max sleepy ema 0.40
+laugh    15fps slow 100/100/150                 zzz   0%  mean shown    0 ms  max sleepy ema 0.78
+laugh    15fps long 120/250/150                 zzz   0%  mean shown    0 ms  max sleepy ema 0.91
+laugh    15fps hold 150/450/150                 zzz 100%  mean shown  467 ms  max sleepy ema 0.98
+laugh    15fps laugh-squeeze peak .7 hold 400   zzz   0%  mean shown    0 ms  max sleepy ema 0.58
+laugh    15fps heavy lid peak .6 hold 800       zzz   0%  mean shown    0 ms  max sleepy ema 0.20
+smile    30fps normal 70/40/100                 zzz   0%  mean shown    0 ms  max sleepy ema 0.68
+smile    30fps slow 100/100/150                 zzz   0%  mean shown    0 ms  max sleepy ema 0.92
+smile    30fps long 120/250/150                 zzz   0%  mean shown    0 ms  max sleepy ema 0.99
+smile    30fps hold 150/450/150                 zzz   0%  mean shown    0 ms  max sleepy ema 1.00
+smile    30fps laugh-squeeze peak .7 hold 400   zzz   0%  mean shown    0 ms  max sleepy ema 0.60
+smile    30fps heavy lid peak .6 hold 800       zzz   0%  mean shown    0 ms  max sleepy ema 0.20
+smile    15fps normal 70/40/100                 zzz   0%  mean shown    0 ms  max sleepy ema 0.40
+smile    15fps slow 100/100/150                 zzz   0%  mean shown    0 ms  max sleepy ema 0.78
+smile    15fps long 120/250/150                 zzz   0%  mean shown    0 ms  max sleepy ema 0.91
+smile    15fps hold 150/450/150                 zzz   0%  mean shown    0 ms  max sleepy ema 0.98
+smile    15fps laugh-squeeze peak .7 hold 400   zzz   0%  mean shown    0 ms  max sleepy ema 0.58
+smile    15fps heavy lid peak .6 hold 800       zzz   0%  mean shown    0 ms  max sleepy ema 0.20
