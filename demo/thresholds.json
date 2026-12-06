@@ -1,0 +1,13 @@
+{
+ "_comment": "Ratchet floors, not the owner bars (#97): the baseline of memes.js at commit 4279de1 on the HaGRIDv2 test split at aspect 0.75, floored/ceiled to 3 decimals. Raise recall, lower the maxima, as rules improve; never loosen.",
+ "recall": {
+  "like": 0.959,
+  "call": 0.645,
+  "fist": 0.96,
+  "one": 0.99,
+  "palm": 0.788,
+  "stop": 0.032
+ },
+ "falseTrigger": 0.025,
+ "noGesture": 0.531
+}

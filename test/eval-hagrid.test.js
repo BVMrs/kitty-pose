@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
-  ALL_CLASSES, AMBIGUOUS, GESTURES, MAPPED, NONE, NO_GESTURE, countFile, evaluateDir, formatReport, groupOf, main, score,
+  ALL_CLASSES, AMBIGUOUS, GESTURES, MAPPED, NONE, NO_GESTURE, checkThresholds, countFile, evaluateDir, formatReport, groupOf, main, predict, score,
 } from "../demo/eval-hagrid.js";
 
 // Synthetic hand as HaGRIDv2 stores it: 21 [x, y] pairs, fingers up (same shape as test/memes.test.js).
@@ -104,4 +104,23 @@ test("main exits 1 with a hint when the data is not fetched", () => {
     assert.equal(main(["--dir", join(tmpdir(), "no-such-hagrid-dir")]), 1);
     assert.match(msg, /fetch-hagrid/);
   } finally { console.error = err; }
+});
+
+test("predict passes the image aspect to handFeatures", () => {
+  // a thumb that sticks out sideways: its length is measured with x scaled by the aspect, so a narrow (portrait)
+  // image reads it as a fist where a square assumption reads a thumbs up
+  const h = hand([0, 0, 0, 0, 0]).map(([x, y]) => ({ x, y }));
+  h[4] = { x: h[4].x - 0.08, y: h[4].y - 0.05 };
+  assert.equal(predict(h, 1), "thumbsUp");
+  assert.equal(predict(h, 0.5), "fist");
+});
+
+test("checkThresholds fails on a recall below its floor or a trigger rate above its ceiling, passes at the bound", () => {
+  const conf = { like: { thumbsUp: 90, none: 10 }, no_gesture: { fist: 1, none: 3 }, peace: { none: 10 } };
+  const r = score(conf);
+  const t = { recall: { like: 0.9 }, falseTrigger: 0, noGesture: 0.25 };
+  assert.deepEqual(checkThresholds(r, t), []);                                        // exactly at the bounds
+  assert.equal(checkThresholds(r, { ...t, recall: { like: 0.91 } }).length, 1);
+  assert.equal(checkThresholds(r, { ...t, noGesture: 0.2 }).length, 1);
+  assert.equal(checkThresholds(r, { recall: { stop: 0.5 } }).length, 1);              // a class with no data fails
 });
