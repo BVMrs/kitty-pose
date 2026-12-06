@@ -169,6 +169,8 @@ export function main(argv) {
   const r = evaluateDir(dir);
   if (json) { const { conf, ...rest } = r; console.log(JSON.stringify({ ...rest, confusion: conf }, null, 1)); }
   else console.log(formatReport(r));
+  const empty = Object.entries(r.gestures).filter(([, s]) => !s.n).map(([g]) => g);
+  if (empty.length) { console.error(`no scored hands for mapped gesture(s): ${empty.join(", ")}`); return 1; }
   return 0;
 }
 

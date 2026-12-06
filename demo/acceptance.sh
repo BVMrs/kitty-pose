@@ -17,13 +17,21 @@ if ! node demo/fetch-hagrid.mjs > "$OUT/fetch.log" 2>&1; then fail 1 "$d1" "fetc
 elif [ "$(git status --porcelain)" != "$st0" ]; then fail 1 "$d1" "fetch changed git status"
 else pass 1 "$d1"; fi
 
-d2="node demo/eval-hagrid.js exits 0 and prints the 5 gestures plus the false-trigger rate"
-if ! node demo/eval-hagrid.js > "$OUT/eval.log" 2>&1; then fail 2 "$d2" "exit non-zero: $(tail1 "$OUT/eval.log")"
+d2="node demo/eval-hagrid.js --json exits 0, reads all 34 class files and gives finite numbers for the 5 gestures and the false-trigger rate"
+if ! node demo/eval-hagrid.js --json > "$OUT/eval.json" 2> "$OUT/eval.err"; then fail 2 "$d2" "exit non-zero: $(tail1 "$OUT/eval.err")"
 else
-  miss=""
-  for g in thumbsUp shaka fist pointing openPalm; do grep -q "$g" "$OUT/eval.log" || miss="$miss $g"; done
-  grep -qi "false" "$OUT/eval.log" || miss="$miss false-trigger"
-  if [ -n "$miss" ]; then fail 2 "$d2" "output lacks:$miss"; else pass 2 "$d2"; fi
+  why="$(node -e '
+    const r = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")), bad = [];
+    if (r.files !== 34) bad.push(r.files + " class files");
+    if (r.missing.length) bad.push("MISSING " + r.missing.join(","));
+    for (const g of ["thumbsUp", "shaka", "fist", "pointing", "openPalm"]) {
+      const s = r.gestures[g];
+      if (!s || !(s.n > 0) || !Number.isFinite(s.recall) || !Number.isFinite(s.precision)) bad.push(g + " not finite");
+    }
+    if (!Number.isFinite(r.falseTrigger.rate)) bad.push("false-trigger rate not finite");
+    console.log(bad.join("; "));
+  ' "$OUT/eval.json" 2>&1)"
+  if [ -n "$why" ]; then fail 2 "$d2" "$why"; else pass 2 "$d2"; fi
 fi
 
 d3="node demo/eval-hagrid.js --check exits non-zero below the agreed thresholds (and 0 at the baseline)"
@@ -33,15 +41,36 @@ if ! node demo/eval-hagrid.js --check > "$OUT/check.log" 2>&1; then
   else fail 3 "$d3" "below thresholds: $(tail1 "$OUT/check.log")"; fi
 else pass 3 "$d3"; fi
 
-d4="npm test passes and assets/ and app.js are unchanged against master"
-base=""; for b in origin/master master; do git rev-parse -q --verify "$b" > /dev/null && { base=$b; break; }; done
+d4="npm test passes, the eval scores handFeatures imported from ../memes.js, and nothing under demo/ is loaded by the app"
+bad=""
+grep -Eq 'import \{[^}]*\bhandFeatures\b[^}]*\} from "\.\./memes\.js"' demo/eval-hagrid.js || bad="$bad eval does not import handFeatures from ../memes.js;"
+grep -nE '(function|const|let) +(handFeatures|fingerState)\b' demo/*.js demo/*.mjs > "$OUT/copy.log" 2>/dev/null && bad="$bad rules copied under demo/;"
+grep -nE "[\"'\`(=]\.{0,2}/?demo/" index.html app.js sw.js > "$OUT/ref.log" 2>/dev/null && bad="$bad app files reference demo/: $(tail1 "$OUT/ref.log");"
 if ! npm test > "$OUT/npm.log" 2>&1; then fail 4 "$d4" "npm test failed: $(tail1 "$OUT/npm.log")"
-elif [ -z "$base" ]; then fail 4 "$d4" "no master ref to diff against"
-elif [ -n "$(git diff --stat "$base" -- assets/ app.js)" ]; then fail 4 "$d4" "assets/ or app.js differ from $base"
+elif [ -n "$bad" ]; then fail 4 "$d4" "$bad"
 else pass 4 "$d4"; fi
 
-d5="docs/DEMO.md gives the eval commands and cites HaGRID"
-if grep -q "node demo/fetch-hagrid.mjs" docs/DEMO.md && grep -q "node demo/eval-hagrid.js" docs/DEMO.md && grep -q "HaGRID" docs/DEMO.md \
-  && grep -q "Kapitanov" docs/DEMO.md; then pass 5 "$d5"; else fail 5 "$d5" "commands or citation missing in docs/DEMO.md"; fi
+d5="docs/DEMO.md gives the eval commands and cites HaGRID; the sample table in docs/demos/hagrid-eval.md matches a run (3 decimals)"
+if ! { grep -q "node demo/fetch-hagrid.mjs" docs/DEMO.md && grep -q "node demo/eval-hagrid.js" docs/DEMO.md && grep -q "HaGRID" docs/DEMO.md \
+  && grep -q "Kapitanov" docs/DEMO.md; }; then fail 5 "$d5" "commands or citation missing in docs/DEMO.md"
+elif [ ! -s "$OUT/eval.json" ]; then fail 5 "$d5" "no --json run to compare with (see AC-2)"
+else
+  why="$(node -e '
+    const fs = require("fs"), r = JSON.parse(fs.readFileSync(process.argv[1], "utf8")), bad = [], seen = new Set();
+    for (const l of fs.readFileSync("docs/demos/hagrid-eval.md", "utf8").split("\n")) {
+      const m = l.match(/^(thumbsUp|shaka|fist|pointing|openPalm)\s+\S+\s+(\d+)\s+(\d\.\d{3})\s+(\d\.\d{3})\s*$/);
+      if (!m) continue;
+      seen.add(m[1]); const s = r.gestures[m[1]];
+      if (+m[2] !== s.n) bad.push(m[1] + " n " + m[2] + " vs " + s.n);
+      if (m[3] !== s.recall.toFixed(3)) bad.push(m[1] + " recall " + m[3] + " vs " + s.recall.toFixed(3));
+      if (m[4] !== s.precision.toFixed(3)) bad.push(m[1] + " precision " + m[4] + " vs " + s.precision.toFixed(3));
+    }
+    if (seen.size !== 5) bad.push("sample table has " + seen.size + " of 5 gesture rows");
+    console.log(bad.join("; "));
+  ' "$OUT/eval.json" 2>&1)"
+  if [ -n "$why" ]; then fail 5 "$d5" "docs/demos/hagrid-eval.md differs from a run: $why"; else pass 5 "$d5"; fi
+fi
+
+echo "SKIP browser checks (demo/snap-check.mjs, demo/offline-check.mjs, privacy criterion): need a browser, not part of the default run"
 
 [ "$fails" -eq 0 ]

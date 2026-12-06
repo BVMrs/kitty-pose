@@ -46,13 +46,16 @@ change provable, without touching the app or the owner's photos.
 Acceptance criteria:
 1. **AC-1** `node demo/fetch-hagrid.mjs` downloads the HaGRID test annotations to a git-ignored folder and checks them against
    a pinned sha256. `git status --porcelain` shows no data files afterwards.
-2. **AC-2** `node demo/eval-hagrid.js` exits 0. It prints, for the 5 mapped gestures, the sample count, precision and recall,
+2. **AC-2** `node demo/eval-hagrid.js` exits 0 (non-zero if a mapped class has no scored hands). It prints, for the 5 mapped gestures, the sample count, precision and recall,
    plus the false-trigger rate on unmapped classes.
 3. **AC-3** `node demo/eval-hagrid.js --check` exits non-zero if any number is below the thresholds the owner agrees in
    question 1.
-4. **AC-4** `npm test` still passes, and `git diff --stat master -- assets/ app.js` is empty: measurement only, no app
-   change.
-5. **AC-5** `docs/DEMO.md` gives the commands from 2. and what the output means, and cites HaGRID.
+4. **AC-4** `npm test` still passes, the eval imports `handFeatures` from `../memes.js` unchanged (no copy of the rules under
+   `demo/`), and nothing under `demo/` is referenced by `index.html`, `app.js` or `sw.js` (section 6). (Replaces "`git diff
+   --stat master -- assets/ app.js` is empty": that cannot be checked on a detached CI checkout, is vacuous on master, and
+   `app.js` has legitimately changed since. OWNER: please confirm this wording.)
+5. **AC-5** `docs/DEMO.md` gives the commands from 2. and what the output means, and cites HaGRID; the sample table in
+   `docs/demos/hagrid-eval.md` matches a run to 3 decimals.
 
 `bash demo/acceptance.sh` runs these five and prints `PASS|FAIL AC-n`.
 
