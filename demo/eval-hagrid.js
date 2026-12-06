@@ -23,8 +23,10 @@
 // Prediction for one hand: the first of GESTURES that handFeatures([hand], null) fires, else "none".
 // Hands without 21 landmarks (MediaPipe failed on them) are skipped and counted.
 //
-// Usage: node demo/eval-hagrid.js [--dir DIR] [--json]
-//   DIR defaults to <fetch-hagrid dest>/annotations/test ($HAGRID_DIR or ~/.cache/agent-data/kitty-pose/hagrid-v2).
+// Usage: node demo/eval-hagrid.js [--split val|test] [--dir DIR] [--json] [--check [--thresholds FILE]]
+//   DIR defaults to <fetch-hagrid dest>/annotations/<split> (test by default; tune on val, report test)
+//   --check exits 0 if all bounds in the thresholds file (default demo/thresholds.json) hold, 1 listing violations,
+//   3 if the file says "decided": false (bar not agreed by the owner). Fetch val with fetch-hagrid.mjs --split val ($HAGRID_DIR or ~/.cache/agent-data/kitty-pose/hagrid-v2).
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -133,7 +135,7 @@ const f3 = (x) => (Number.isNaN(x) ? "  n/a" : x.toFixed(3));
 
 export function formatReport(r) {
   const out = [];
-  out.push(`HaGRIDv2 test split: ${r.dir}`);
+  out.push(`HaGRIDv2 split: ${r.dir}`);
   out.push(`${r.files} class files, ${r.skipped} hands skipped (no 21 landmarks)` +
     (r.missing.length ? `, MISSING: ${r.missing.join(", ")}` : ""));
   out.push("", "Mapped gestures (precision counts fires on every other class, look-alikes included)");
@@ -158,17 +160,57 @@ export function formatReport(r) {
   return out.join("\n");
 }
 
+export const DEFAULT_THRESHOLDS = fileURLToPath(new URL("./thresholds.json", import.meta.url));
+
+// Violated bounds, one line each. thresholds: { classes: {like: {min_recall}}, distinct: {max_rate},
+// no_gesture: {max_rate} }. Figures that are n/a (no samples) violate their bound: a gate that cannot be measured fails.
+export function checkThresholds(r, t) {
+  const bad = [];
+  for (const [c, b] of Object.entries(t.classes || {})) {
+    if (!(c in MAPPED)) { bad.push(`${c}: not a mapped HaGRID class`); continue; }
+    const row = r.conf[c], n = sum(row), rec = ratio((row || {})[MAPPED[c]] || 0, n);
+    if (!(rec >= b.min_recall)) bad.push(`${c}: recall ${f3(rec)} < min ${b.min_recall} (n=${n})`);
+  }
+  for (const [k, fig] of [["distinct", r.falseTrigger], ["no_gesture", r.noGesture]]) {
+    const b = t[k]; if (!b) continue;
+    if (!(fig.rate <= b.max_rate)) bad.push(`${k}: false-trigger rate ${f3(fig.rate)} > max ${b.max_rate} (n=${fig.n})`);
+  }
+  return bad;
+}
+
+const USAGE = "usage: node demo/eval-hagrid.js [--split val|test] [--dir DIR] [--json] [--check [--thresholds FILE]]";
+
 export function main(argv) {
-  let dir = join(defaultDest(), "annotations", "test"), json = false;
+  let dir = null, split = "test", json = false, check = false, thr = DEFAULT_THRESHOLDS;
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--dir") dir = argv[++i];
+    else if (argv[i] === "--split") split = argv[++i];
     else if (argv[i] === "--json") json = true;
-    else { console.error(`unknown option ${argv[i]}\nusage: node demo/eval-hagrid.js [--dir DIR] [--json]`); return 2; }
+    else if (argv[i] === "--check") check = true;
+    else if (argv[i] === "--thresholds") thr = argv[++i];
+    else { console.error(`unknown option ${argv[i]}\n${USAGE}`); return 2; }
+  }
+  if (!["val", "test"].includes(split)) { console.error(`unknown split ${split}\n${USAGE}`); return 2; }
+  dir ||= join(defaultDest(), "annotations", split);
+  let t = null;
+  if (check) {
+    try { t = JSON.parse(readFileSync(thr, "utf8")); }
+    catch (e) { console.error(`cannot read thresholds ${thr}: ${e.message}`); return 1; }
+    if (t.decided !== true) {
+      console.error(`thresholds not agreed: ${thr} has "decided": ${JSON.stringify(t.decided ?? false)}; the owner has not set the bar yet`);
+      return 3;
+    }
   }
   if (!existsSync(dir)) { console.error(`no HaGRID annotations in ${dir}; run: node demo/fetch-hagrid.mjs`); return 1; }
   const r = evaluateDir(dir);
   if (json) { const { conf, ...rest } = r; console.log(JSON.stringify({ ...rest, confusion: conf }, null, 1)); }
   else console.log(formatReport(r));
+  if (check) {
+    const bad = checkThresholds(r, t);
+    for (const b of bad) console.error(`FAIL ${b}`);
+    if (bad.length) return 1;
+    console.error(`check ok: ${Object.keys(t.classes || {}).length} class bounds + rate bounds met (${thr})`);
+  }
   return 0;
 }
 

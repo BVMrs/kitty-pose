@@ -1,0 +1,16 @@
+{
+  "decided": false,
+  "note": "Placeholder: the owner has not agreed the bar (charter question 1). Tune on val; never edit bounds after looking at a test-split run in the same PR.",
+  "dataset_sha256": "5ce00cd2609e182947e89535dc5e325c9a1c18b9639dc6e676ca4db595986012",
+  "split": "test",
+  "classes": {
+    "like": { "min_recall": 0 },
+    "call": { "min_recall": 0 },
+    "fist": { "min_recall": 0 },
+    "one": { "min_recall": 0 },
+    "palm": { "min_recall": 0 },
+    "stop": { "min_recall": 0 }
+  },
+  "distinct": { "max_rate": 1 },
+  "no_gesture": { "max_rate": 1 }
+}

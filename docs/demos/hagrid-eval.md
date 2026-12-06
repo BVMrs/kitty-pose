@@ -23,7 +23,18 @@ gesture, and how often do they fire on hands that should trigger nothing? It run
 node demo/fetch-hagrid.mjs     # ~105 MB download (594 MB on disk) into ~/.cache/agent-data/kitty-pose/hagrid-v2
 node demo/eval-hagrid.js       # ~12 s, one CPU core, no GPU; --json for machine-readable output, --dir DIR
 ```
-Options of the fetch: `--dest DIR` (or `$HAGRID_DIR`), `--url URL`, `--expect SHA256`, `--no-verify`. With the
+
+### Val vs test, and `--check`
+- `node demo/fetch-hagrid.mjs --split val` fetches `annotations/val/` (~64 MB, own pinned sha256, manifest
+  `SHA256SUMS.val`); `node demo/eval-hagrid.js --split val` scores it.
+- **Rule:** tune `fingerState`/`handFeatures` thresholds on **val**, report **test**, and never edit
+  `demo/thresholds.json` after looking at a test run in the same PR (otherwise the reported number is fitted to the benchmark).
+- `node demo/eval-hagrid.js --check [--thresholds FILE]` (default `demo/thresholds.json`: per mapped class a
+  `min_recall`, plus `max_rate` for `distinct` and `no_gesture`, `decided`, the dataset sha256). Exit 0: all bounds
+  met; 1: one `FAIL` line per violated bound; 3: `"decided": false` (the owner has not agreed the bar; the shipped
+  file is a placeholder, so AC-3 stays red honestly). `npm test` covers the exit codes on `test/fixtures/hagrid`.
+
+Options of the fetch: `--split test|val`, `--dest DIR` (or `$HAGRID_DIR`), `--url URL`, `--expect SHA256`, `--no-verify`. With the
 cache already matching, nothing is downloaded. Needs only Node and network for the first fetch.
 
 ## Sample results
@@ -55,7 +66,7 @@ dominated by `four` (42.8 %: four fingers up is an open palm minus the thumb). T
 run in [../DEMO.md](../DEMO.md), as expected: the code did not change.
 
 ## Limits and next steps
-- No `--check` thresholds, so a regression does not fail anything yet.
+- `--check` exists, but `demo/thresholds.json` is `decided: false` until the owner agrees the bar.
 - HaGRID hands are shot from a distance at varied angles, not a selfie camera held at arm's length; the app's real
   recall may differ. The look-alike grouping is a judgement call (issue #32 discusses it).
 - Face poses are not covered here: see [face-regression](face-regression.md).
