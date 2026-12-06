@@ -41,6 +41,12 @@ fist       fist           4877   0.945   0.196
 pointing   one            4943   0.989   0.154
 openPalm   palm+stop      9970   0.503   0.235
 
+class          gesture     n      recall  skipped/total
+palm           openPalm     4991   0.901   9/5000
+stop           openPalm     4979   0.104   21/5000
+(likewise like 0.849, call 0.537, fist 0.945, one 0.989)
+Classes where MediaPipe missed >= 25 % of hands: timeout 51 %, hand_heart2 47 %, holy 41 %, xsign 40 %, take_picture 29 %
+
 distinct gestures (13 classes)      5.1 %  (3251 of 64290)
 no_gesture                         56.8 %  (345 of 607)
 both together                       5.5 %  (3596 of 64897)
@@ -48,9 +54,14 @@ all unmapped incl. look-alikes     43.3 %  (63349 of 146205)
 distinct, worst: four 42.8 %, little_finger 10.5 %, ok 6.6 %, middle_finger 1.9 %
 ```
 How to read it: *recall* = of the hands in the mapped class, the share that fired the right gesture (thumbs up is
-good, openPalm and shaka miss about half). *Precision* = of the hands that fired this gesture, the share from the
+good, shaka misses about half, and the pooled openPalm 0.503 is `palm` 0.901 plus `stop` 0.104: `stop`, a flat hand
+with the thumb against the palm, is not detected). *Precision* = of the hands that fired this gesture, the share from the
 mapped class; it counts fires on every other class, look-alikes included, so it is low for fist and pointing
-(many HaGRID classes are fist- or point-like hands). The false-trigger rate of 5.1 % on distinct gestures is
+(many HaGRID classes are fist- or point-like hands). Recall is conditional on HaGRID's MediaPipe landmarks existing (skipped/total is printed per class; some classes
+lose 30-50 % of hands), not end-to-end. There are three false-trigger rates, none "the" number: 5.1 % on 13 distinct
+classes, 56.8 % on `no_gesture` (the resting hand: the one that decides whether the cat flickers) and 43.3 % on all
+non-mapped classes (the charter's literal definition). Look-alikes are split into same-pose-to-a-user (dislike,
+point, mute, stop_inverted) and only-same-to-the-rule (the rest, the "known false triggers"). The 5.1 % is
 dominated by `four` (42.8 %: four fingers up is an open palm minus the thumb). The same numbers as the 2026-11-22
 run in [../DEMO.md](../DEMO.md), as expected: the code did not change.
 
