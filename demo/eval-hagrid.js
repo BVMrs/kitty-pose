@@ -20,7 +20,7 @@
 // fingers down, and openPalm legitimately fires on it (4.9 %). The headline number therefore no longer equals
 // the lab note's 5.5 %.
 //
-// Prediction for one hand: the first of GESTURES that handFeatures([hand], null) fires, else "none".
+// Prediction for one hand: the first of GESTURES that handFeatures([hand], null, aspect) fires, else "none".
 // Hands without 21 landmarks (MediaPipe failed on them) are skipped and counted.
 //
 // Usage: node demo/eval-hagrid.js [--dir DIR] [--json]
@@ -53,6 +53,7 @@ export const AMBIGUOUS = {
 };
 export const NONE = ["four", "little_finger", "middle_finger", "ok", "peace", "peace_inverted", "rock", "three", "three2",
   "three3", "three_gun", "two_up", "two_up_inverted"];
+export const BAND = [["9:16", 9 / 16], ["1:1", 1], ["16:9", 16 / 9]];
 export const NO_GESTURE = "no_gesture";
 export const ALL_CLASSES = [...Object.keys(MAPPED), ...Object.keys(AMBIGUOUS), ...NONE, NO_GESTURE].sort();
 
@@ -64,21 +65,31 @@ export function groupOf(cls) {
   return null;
 }
 
-export function predict(hand) {
-  const f = handFeatures([hand], null);
+// aspect = image width / height. HaGRID landmarks are normalised per axis, so distances need it (memes.js).
+export function predict(hand, aspect) {
+  const f = handFeatures([hand], null, aspect);
   return GESTURES.find((g) => f[g]) || "none";
 }
 
 // Confusion counts {class: {prediction: n}} from one parsed annotation file (HaGRIDv2 format:
 // {id: {labels: [...], hand_landmarks: [[[x, y] x21] | [], ...]}}). Only boxes labelled with the file's class count.
-export function countFile(cls, json, conf = {}, skip = { noLandmarks: 0 }) {
+// opts.sizes {id: [width, height]}: aspect per image; a hand whose image has no size is counted in skip.noSize,
+// never as aspect 1. Without sizes every hand is scored at opts.aspect (default 1, i.e. assumed square).
+export function countFile(cls, json, conf = {}, skip = { noLandmarks: 0, noSize: 0 }, opts = {}) {
+  skip.noSize ||= 0;
   for (const id in json) {
     const e = json[id], L = e.hand_landmarks || [];
     (e.labels || []).forEach((lab, i) => {
       if (lab !== cls) return;
       const h = L[i];
       if (!Array.isArray(h) || h.length !== 21) { skip.noLandmarks++; return; }
-      const p = predict(h.map(([x, y]) => ({ x, y })));
+      let aspect = opts.aspect ?? 1;
+      if (opts.sizes) {
+        const [w, hh] = opts.sizes[id] || [];
+        if (!(w > 0 && hh > 0)) { skip.noSize++; return; }
+        aspect = w / hh;
+      }
+      const p = predict(h.map(([x, y]) => ({ x, y })), aspect);
       const row = (conf[cls] ||= {});
       row[p] = (row[p] || 0) + 1;
     });
@@ -120,12 +131,13 @@ export function score(conf) {
   };
 }
 
-export function evaluateDir(dir) {
-  const conf = {}, skip = { noLandmarks: 0 };
+export function evaluateDir(dir, opts = {}) {
+  const conf = {}, skip = { noLandmarks: 0, noSize: 0 };
   const files = readdirSync(dir).filter((f) => f.endsWith(".json")).sort();
-  for (const fn of files) countFile(fn.slice(0, -5), JSON.parse(readFileSync(join(dir, fn), "utf8")), conf, skip);
+  for (const fn of files) countFile(fn.slice(0, -5), JSON.parse(readFileSync(join(dir, fn), "utf8")), conf, skip, opts);
   const missing = ALL_CLASSES.filter((c) => !files.includes(`${c}.json`));
-  return { dir, files: files.length, missing, skipped: skip.noLandmarks, conf, ...score(conf) };
+  return { dir, files: files.length, missing, skipped: skip.noLandmarks, noSize: skip.noSize,
+    sizeSource: opts.sizes ? opts.sizesSource || "sizes" : `assumed aspect ${opts.aspect ?? 1}`, conf, ...score(conf) };
 }
 
 const pct = (x) => (Number.isNaN(x) ? "  n/a" : `${(100 * x).toFixed(1).padStart(5)} %`);
@@ -136,6 +148,7 @@ export function formatReport(r) {
   out.push(`HaGRIDv2 test split: ${r.dir}`);
   out.push(`${r.files} class files, ${r.skipped} hands skipped (no 21 landmarks)` +
     (r.missing.length ? `, MISSING: ${r.missing.join(", ")}` : ""));
+  out.push(`image sizes: ${r.sizeSource}; ${r.noSize || 0} hands had no known size (not scored)`);
   out.push("", "Mapped gestures (precision counts fires on every other class, look-alikes included)");
   out.push("gesture    HaGRID class     n      recall  precision");
   for (const [g, s] of Object.entries(r.gestures)) {
@@ -159,16 +172,28 @@ export function formatReport(r) {
 }
 
 export function main(argv) {
-  let dir = join(defaultDest(), "annotations", "test"), json = false;
+  let dir = join(defaultDest(), "annotations", "test"), json = false,
+    sizesFile = join(defaultDest(), "sizes.json");
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--dir") dir = argv[++i];
     else if (argv[i] === "--json") json = true;
-    else { console.error(`unknown option ${argv[i]}\nusage: node demo/eval-hagrid.js [--dir DIR] [--json]`); return 2; }
+    else if (argv[i] === "--sizes") sizesFile = argv[++i];
+    else { console.error(`unknown option ${argv[i]}\nusage: node demo/eval-hagrid.js [--dir DIR] [--sizes sizes.json] [--json]`); return 2; }
   }
   if (!existsSync(dir)) { console.error(`no HaGRID annotations in ${dir}; run: node demo/fetch-hagrid.mjs`); return 1; }
-  const r = evaluateDir(dir);
-  if (json) { const { conf, ...rest } = r; console.log(JSON.stringify({ ...rest, confusion: conf }, null, 1)); }
-  else console.log(formatReport(r));
+  // With sizes.json ({id: [w, h]}) every hand gets its image's aspect. Without it the true aspect is unknown, so
+  // report the band of plausible frames (portrait 9:16, square, landscape 16:9) instead of one number.
+  const runs = [];
+  if (existsSync(sizesFile)) {
+    runs.push(evaluateDir(dir, { sizes: JSON.parse(readFileSync(sizesFile, "utf8")), sizesSource: sizesFile }));
+  } else {
+    for (const [name, aspect] of BAND) runs.push({ name, ...evaluateDir(dir, { aspect }) });
+  }
+  if (json) console.log(JSON.stringify(runs.map(({ conf, ...rest }) => ({ ...rest, confusion: conf })), null, 1));
+  else for (const r of runs) {
+    if (r.name) console.log(`=== assumed aspect ${r.name} (no sizes.json at ${sizesFile}: true image sizes unknown) ===`);
+    console.log(formatReport(r) + "\n");
+  }
   return 0;
 }
 
