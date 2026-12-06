@@ -26,7 +26,27 @@ node demo/eval-hagrid.js       # ~12 s, one CPU core, no GPU; --json for machine
 Options of the fetch: `--dest DIR` (or `$HAGRID_DIR`), `--url URL`, `--expect SHA256`, `--no-verify`. With the
 cache already matching, nothing is downloaded. Needs only Node and network for the first fetch.
 
-## Sample results
+## Geometry: before and after
+HaGRID landmarks are normalised per axis, and 72 % of the images are 3:4 portrait, so scoring them as a square image
+squeezes every hand (#94). `handFeatures(hands, face, aspect)` already scales x by the aspect; the eval now passes one.
+Same rules (`memes.js` at `4279de1`), same test split, recall per HaGRID class:
+
+| class → gesture | `--aspect 1` (old eval) | `--aspect 0.75` (default) |
+|---|---|---|
+| like → thumbsUp | 0.849 | 0.960 |
+| call → shaka | 0.537 | 0.645 |
+| fist → fist | 0.945 | 0.960 |
+| one → pointing | 0.989 | 0.990 |
+| palm → openPalm | 0.901 | 0.789 |
+| stop → openPalm | 0.104 | 0.033 |
+| false triggers, 13 distinct classes | 5.1 % | 2.5 % |
+| false triggers, no_gesture | 56.8 % | 53.0 % |
+
+This is not yet the before/after of tuned rules: the "tuned" column needs M3 (#101 steps 5-6). Run
+`node demo/eval-hagrid.js --check` to compare against `demo/thresholds.json` (exit 1 and the violated bounds on a
+regression). Measured 2026-12-06, commit `4279de1` plus this change, 10 s.
+
+## Sample results (old, aspect 1)
 Run 2026-11-29, commit `9ffefaa`, HaGRIDv2 test split (sha256 `5ce00cd2…6012`); output trimmed:
 
 ```
@@ -55,7 +75,12 @@ dominated by `four` (42.8 %: four fingers up is an open palm minus the thumb). T
 run in [../DEMO.md](../DEMO.md), as expected: the code did not change.
 
 ## Limits and next steps
-- No `--check` thresholds, so a regression does not fail anything yet.
+- `--check` thresholds are ratchet floors at the baseline, not the owner's bars (≥ 0.85 recall, ≤ 10 % / 25 % false
+  triggers, proposed in #97). No tuned rules yet: stop (0.03), call (0.64) and the resting hand (53 %) are the worst.
+- The annotations hold no image size, so every hand is scored at one assumed aspect (0.75). Exact per-image sizes
+  (JPEG headers read by HTTP Range from the class zips) would remove the assumption; see the lab note
+  `2026-12-03-eval-aspect` on `agents/lab`: true aspect gives like .977 / call .621 / palm .490 on the mapped hands.
+- Tuning needs the `val` split; only `test` is fetched so far.
 - HaGRID hands are shot from a distance at varied angles, not a selfie camera held at arm's length; the app's real
   recall may differ. The look-alike grouping is a judgement call (issue #32 discusses it).
 - Face poses are not covered here: see [face-regression](face-regression.md).
