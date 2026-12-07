@@ -1,0 +1,18 @@
+ok    baseline fetch -- fetched
+BUG   dest = existing dir with unrelated files -- unrelated file silently deleted (fetch succeeded)
+BUG   dest "." (resolves to cwd) -- cwd contents wiped (fetch ok)
+BUG   dest "" (resolves to cwd) -- cwd contents wiped (fetch ok)
+BUG   worker fails (bad CRC) while others write -- error "annotations/test/zbad.json: CRC-32 mismatch"; leftovers in parent: ["out.part-4105219"]
+BUG   deflate bomb (declared 10 B, inflates to 400 MB) -- rejected: "annotations/test/bomb.json: size 419430400, expected 10", after inflating it: rss +809 MB
+BUG   --expect in UPPER case -- rejected a correct pin: "CHECKSUM MISMATCH for annotations/test/*.json from http://127.0.0.1:39577/a.zip"
+ok    duplicate entry name in zip -- CHECKSUM MISMATCH for annotations/test/*.json from http://127.0.0.1:39577/a.zip
+ok    path-ish entry names -- files outside dest: []
+info  verifyDir follows ../ in SHA256SUMS -- hashes a file outside dest (cache is local, low risk)
+BUG   extra unlisted file in cache -- skipped as up to date, a directory-reading eval would include extra.json
+ok    SHA256SUMS truncated to 2 of 3 lines -- re-fetched
+ok    HEAD Content-Length larger than file -- GET http://127.0.0.1:39577/a.zip bytes=0-1414 failed after 3 attempts: short read: 415 of 
+ok    206 body shifted by one byte -- GET http://127.0.0.1:39577/a.zip bytes=0-414 failed after 3 attempts: terminated
+ok    changed upstream + same pin keeps previous good cache -- kept
+info  0-byte JSON entry with --no-verify -- accepted (eval fails later in JSON.parse)
+
+7 BUG, 7 ok, 2 info
