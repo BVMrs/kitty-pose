@@ -1,4 +1,4 @@
-# Adversarial tests of `eval-hagrid.js --check` (PR #103): the gate passes vacuously in 10 of 37 cases
+# Adversarial tests of `eval-hagrid.js --check` (PR #103): the gate passes vacuously in 13 of 38 cases
 
 ## Question
 PR #103 (issue #98) adds `--check` with `demo/thresholds.json`. M3 will treat "exit 0" as proof that no threshold
@@ -6,7 +6,7 @@ regressed. Can the gate go green without checking anything? That happens with a 
 partial or wrong dataset directory.
 
 ## Method
-`lab/check-gate-fuzz/fuzz.mjs <PR checkout>` calls the PR's real `main()` in-process, with 37 mutated thresholds files, mutated
+`lab/check-gate-fuzz/fuzz.mjs <PR checkout>` calls the PR's real `main()` in-process, with 38 mutated thresholds files, mutated
 fixture dirs (the PR's own `test/fixtures/hagrid`) and CLI argument shapes. It records the exit code. The PR's 72 tests pass,
 and none of these cases are in them. Output: `lab/check-gate-fuzz/output.txt`. Checked out at 098ff0e, removed afterwards.
 
