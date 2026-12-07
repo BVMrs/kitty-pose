@@ -109,8 +109,7 @@ Measured 2026-11-22 (Chromium 149 headless, 3 CPU cores, ~100 s per clip):
 | fear (eyes wide, brows up) | 280 of 282 | 280/280 | 100 % of 49 | close-stare 100 % of 49 (want shocked or close-stare) |
 | happy (closed-mouth smile) | 230 of 280 | 230/230 | 100 % of 39 | smile 100 % of 46 (want smile or smug) |
 
-No console errors and no POSTs. The only hosts contacted were 127.0.0.1, cdn.jsdelivr.net, storage.googleapis.com,
-fonts.googleapis.com and fonts.gstatic.com.
+No console errors and no POSTs. The only host contacted was 127.0.0.1 (since #99; the run itself predates it and listed the CDN, model and font hosts).
 Fear: MediaPipe scores `eyeWide` only 0.05 on this face but `browInnerUp` 0.45 and outer brows ~0.1, which used to
 show `crying` (issue #34). `memes.js` now reads inner + outer brows up without a frown as wide eyes (fear/surprise,
 FACS AU1+2) for shocked and close-stare, and crying needs a frown or inner brows up *without* raised outer brows or
@@ -122,19 +121,19 @@ Your own clip: record each pose from the README table for a few seconds (front c
 frame), write `NAME.labels.json`, then run `node demo/face-dump.mjs NAME.mov` and `npm test`.
 
 ## Offline after one visit
-`sw.js` precaches, at install, the shell and meme photos (atomic) and, non-atomically (`Promise.allSettled`, so a CDN
-hiccup does not fail the install), the MediaPipe bundle, the wasm variant this browser will load (the SIMD probe is
-the bundle's own; both variants if WebAssembly is missing), both `.task` models and the Latin subset of the fonts.
-`app.js` registers the worker once the models have loaded, so the precache reads them from the HTTP cache instead of
-downloading 21 MB a second time. Own files are network-first with a 3 s timeout, and only 2xx responses are cached.
+`sw.js` precaches, atomically at install, the shell, meme photos and everything under `vendor/` (MediaPipe bundle,
+both wasm variants, both `.task` models, Anton and Inter Latin woff2; ~28 MB, sha256 in `vendor/README.md`). All of
+it is same-origin. `app.js` registers the worker once the models have loaded, so the precache reads them from the
+HTTP cache instead of downloading again. `vendor/` files are cache-first; other own files are network-first with a
+3 s timeout, and only 2xx responses are cached.
 
 `node demo/offline-check.mjs` opens the app once online in headless Chromium (390x844 mobile viewport, `?cpu`),
 waits for the worker to activate, restarts with the local server stopped and all DNS failing, reloads, starts the
 fake camera and waits for detections. Measured 2026-11-22 (Chromium 149, `sw.js` at `kitty-v8`; the cache name
 and entry count change with every `V` bump or shell-list change, so re-run to refresh):
 
-- visit 1: worker active after 1.8 s, cache `kitty-v8` holds 34 entries, 8 external (bundle, SIMD wasm .js + .wasm,
-  both models, font CSS, 2 woff2). The worker's fetches of the jsDelivr files had `transferSize` 0 (HTTP cache).
+- 2026-12-07 after self-hosting (#99), `kitty-v9`: 35 entries, 0 external; visit 2 offline: 5 frames, 37 of 37 responses
+  from the service worker. Earlier run: visit 1 worker active after 1.8 s, `kitty-v8` held 34 entries, 8 external.
 - visit 2, offline: 5 frames detected after 2.0 s; 35 of 35 responses from the service worker, 0 from the network.
 - The same check on the previous `sw.js`: 0 external entries cached, no detection offline within 60 s.
 

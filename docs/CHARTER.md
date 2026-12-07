@@ -33,8 +33,8 @@ Pose detection runs on the phone (MediaPipe in the browser), and nothing is uplo
    exists).
 3. Mobile smoke run: headless Chromium at a 390×844 viewport, fed a recorded clip as a fake camera, loads both models,
    shows a meme and logs no console errors (proposed: `npm run smoke`).
-4. Privacy: in that smoke run, every network request goes to the app origin, `cdn.jsdelivr.net` or
-   `storage.googleapis.com`. Nothing is POSTed (proposed).
+4. Privacy: in that smoke run, every network request goes to the app origin only (MediaPipe, models and fonts are
+   vendored in `vendor/`; the CSP is `connect-src 'self'`, tested in `test/csp.test.js`). Nothing is POSTed.
 5. Owner's check on a 2024 iPhone in Safari with the front camera: every pose in the README table shows its meme.
 
 ## 4. Current milestone: M1 "Measured gestures" (proposed)
@@ -76,7 +76,7 @@ Next milestones:
 - **Platform:** must work on a 2024 iPhone in Safari with the front camera. Check changes at a mobile viewport
   (directive). Other browsers are best effort (proposed).
 - **Hosting:** GitHub Pages static site, offline after the first visit (`sw.js`). **Models:** MediaPipe
-  tasks-vision 0.10.14 (jsDelivr) and float16 `.task` models (Google storage), run in the browser.
+  tasks-vision 0.10.14 and float16 `.task` models, vendored in `vendor/` (no CDN), run in the browser.
 - **GPU policy:** inference only, on the phone's GPU through the browser. No cloud GPUs or training (proposed).
   **Budget:** $0 recurring, free hosting and CI only (proposed).
 - **Data:** open datasets are fetched by script with a pinned checksum and never committed.
