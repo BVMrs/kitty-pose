@@ -1,0 +1,38 @@
+0      | expect should not pass            | decided only, no bounds  -> check ok: 0 class bounds + rate bounds met (/tmp/gf-yoECZd/t.json)
+0      | expect should not pass            | classes: {} and nothing else  -> check ok: 0 class bounds + rate bounds met (/tmp/gf-yoECZd/t.json)
+0      | expect reject                     | classes is array  -> check ok: 0 class bounds + rate bounds met (/tmp/gf-yoECZd/t.json)
+0      | expect fail/reject                | min_recall: null  -> check ok: 1 class bounds + rate bounds met (/tmp/gf-yoECZd/t.json)
+1      | expect fail                       | min_recall: '1.01' (string)  -> FAIL like: recall 1.000 < min 1.01 (n=3)
+0      | expect reject                     | min_recall: [] (coerces to 0)  -> check ok: 1 class bounds + rate bounds met (/tmp/gf-yoECZd/t.json)
+0      | expect reject                     | min_recall: -1  -> check ok: 1 class bounds + rate bounds met (/tmp/gf-yoECZd/t.json)
+1      | expect reject                     | max_rate: 'x'  -> FAIL distinct: false-trigger rate 0.500 > max x (n=6)
+1      | expect reject (null->0)           | max_rate: null  -> FAIL distinct: false-trigger rate 0.500 > max null (n=6)
+0      | expect reject (>1 vacuous)        | max_rate: 2  -> check ok: 6 class bounds + rate bounds met (/tmp/gf-yoECZd/t.json)
+1      | expect reject                     | class bound is a number not object (like: 1)  -> FAIL like: recall 1.000 < min undefined (n=3)
+THROW  | expect reject, not crash          | class bound null  -> Cannot read properties of null (reading 'min_recall')
+1      | expect fail                       | class bound typo key min_recal  -> FAIL like: recall 1.000 < min undefined (n=3)
+1      | expect reject                     | distinct: {} (no max_rate)  -> FAIL distinct: false-trigger rate 0.500 > max undefined (n=6)
+1      | expect reject                     | distinct: true  -> FAIL distinct: false-trigger rate 0.500 > max undefined (n=6)
+0      | expect reject unknown key         | typo section 'no_gestures'  -> check ok: 6 class bounds + rate bounds met (/tmp/gf-yoECZd/t.json)
+0      | expect should require all 6       | only 1 of 6 classes bounded (stop dropped)  -> check ok: 1 class bounds + rate bounds met (/tmp/gf-yoECZd/t.json)
+3      | expect 3                          | decided:'true' string  -> thresholds not agreed: /tmp/gf-yoECZd/t.json has "decided": "true"; th
+3      | expect 3                          | decided:1  -> thresholds not agreed: /tmp/gf-yoECZd/t.json has "decided": 1; the own
+3      | expect reject                     | json top-level array  -> thresholds not agreed: /tmp/gf-yoECZd/t.json has "decided": false; the
+THROW  | expect reject, not crash          | json null  -> Cannot read properties of null (reading 'decided')
+1      | expect 1                          | invalid json  -> cannot read thresholds /tmp/gf-yoECZd/t.json: Expected property name o
+1      | expect 1                          | empty file  -> cannot read thresholds /tmp/gf-yoECZd/t.json: Unexpected end of JSON i
+0      | expect should fail: missing classes | dir with only like.json (5 mapped + no_gesture missing), loose bounds on like only  -> check ok: 1 class bounds + rate bounds met (/tmp/gf-yoECZd/t.json)
+1      | expect should fail: distinct n=0  | full bounds, but distinct classes absent (only mapped files + no_gesture)  -> FAIL distinct: false-trigger rate   n/a > max 1 (n=0)
+1      | expect fail                       | only ok.json peace.json + mapped; no_gesture.json missing, no_gesture bound present  -> FAIL no_gesture: false-trigger rate   n/a > max 1 (n=0)
+1      | expect fail                       | empty dir  -> FAIL like: recall   n/a < min 1 (n=0)
+0      | expect pass with tiny n?          | dir with 1 of 3 fixture hands per class (n=1)  -> check ok: 6 class bounds + rate bounds met (/tmp/gf-yoECZd/t.json)
+1      | expect fail                       | all hands have 20 landmarks (all skipped)  -> FAIL like: recall   n/a < min 1 (n=0)
+0      | expect should surface skip rate   | half the hands skipped (still passes?)  -> check ok: 6 class bounds + rate bounds met (/tmp/gf-yoECZd/t.json)
+1      | expect fail                       | like.json contents replaced by fist hands (label lies)  -> FAIL like: recall   n/a < min 1 (n=0)
+1      | expect fail not throw             | hand with NaN/null landmark in like.json  -> FAIL like: recall 0.000 < min 1 (n=3)
+1      | expect reject not throw           | JSON file is an array / null  -> FAIL like: recall   n/a < min 1 (n=0)
+0      | expect ignored                    | extra class file 'bogus.json' with 1000 fists  -> check ok: 6 class bounds + rate bounds met (/tmp/gf-yoECZd/t.json)
+1      | expect 1/2                        | --thresholds with no value  -> cannot read thresholds undefined: The "path" argument must be of type 
+0      | expect should warn                | --thresholds given without --check (silently ignored)
+1      | expect 1                          | --check --dir (no value) -> default dir  -> FAIL like: recall 0.849 < min 1 (n=4940)FAIL call: recall 0.537 < min 
+0      | expect should flag split mismatch | --split val --dir FIX with test thresholds file (split field ignored)  -> check ok: 6 class bounds + rate bounds met (/tmp/gf-yoECZd/t.json)
