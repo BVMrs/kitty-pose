@@ -1,0 +1,46 @@
+ok                       baseline one good hand  -> counted=1 skipped=0
+THROWS                   entry is null  -> TypeError: Cannot read properties of null (reading 'hand_landmarks')
+ok                       entry is a string  -> counted=0 skipped=0
+ok                       labels missing  -> counted=0 skipped=0
+THROWS                   labels is a string  -> TypeError: (e.labels || []).forEach is not a function
+ok                       landmarks is object  -> counted=1 skipped=0
+ok                       landmarks shorter than labels  -> counted=1 skipped=1
+ok                       landmarks longer than labels  -> counted=1 skipped=0
+THROWS                   a point is null  -> TypeError: object null is not iterable (cannot read property Symbol(Sym
+THROWS                   a point is an object {x,y}  -> TypeError: object is not iterable (cannot read property Symbol(Symbol.i
+ok                       a point is a 1-array  -> counted=1 skipped=0
+ok                       a point holds strings  -> counted=1 skipped=0
+ok                       a point holds null  -> counted=1 skipped=0
+ok                       NaN coordinate (JSON cannot; via -1e999)  -> counted=1 skipped=0
+ok                       hand_landmarks entry is []  -> counted=0 skipped=1
+ok                       hand with 22 points  -> counted=0 skipped=1
+ok                       labels name another class  -> counted=0 skipped=0
+ok                       3-D points (x,y,z)  -> counted=1 skipped=0
+ok                       top level is an array  -> counted=1 skipped=0
+ok                       top level is null  -> counted=0 skipped=0
+ok                       empty dir  -> files=0 missing=34 recall.fist=NaN
+ok                       only fist.json  -> missing=33 recall.fist=0 thumbsUp.recall=NaN
+THROWS                   unknown class file (typo like.json -> likes.json)  -> Error: unknown HaGRID classes (add them to a group): likes
+ok                       unknown class file but zero matching labels  -> files=1 conf={}
+THROWS                   truncated JSON file  -> SyntaxError: Expected ',' or '}' after property value in JSON at position 25 (line 
+THROWS                   empty file  -> SyntaxError: Unexpected end of JSON input
+THROWS                   file with BOM  -> SyntaxError: Unexpected token '﻿', "﻿{"a":{"la"... is not valid JSON
+ok                       README.json / manifest.json in dir
+ok                       all files 'fist' labels but every hand empty []  -> skipped=2 n=0 recall=NaN
+ok                       uppercase FIST.JSON
+exit-code                main --dir empty dir  -> exit 0
+exit-code                main --dir partial (1 of 40 classes)  -> exit 0
+exit-code                main --dir (no value)  -> exit 1
+exit-code                main --dir <a file>  -> THROWS ENOTDIR: not a directory, scandir '/tmp/evfuzz-v1KLKo/fist.j
+exit-code                main --check (PR-only flag, master)  -> exit 2
+pred                     prediction: good fist-ish hand  -> {"none":1} skipped=0
+pred                     prediction: strings  -> {"none":1} skipped=0
+pred                     prediction: null coords  -> {"none":1} skipped=0
+pred                     prediction: 1-array point  -> {"none":1} skipped=0
+pred                     prediction: -Infinity coord  -> {"none":1} skipped=0
+pred                     prediction: 3-D points  -> {"none":1} skipped=0
+pred                     prediction: same degenerate hand, coords as strings ("0")  -> {"none":1} skipped=0
+pred                     prediction: same degenerate hand, one coord null  -> {"none":1} skipped=0
+pred                     prediction: all 21 points at (0,0)  -> {"fist":1} skipped=0
+ok                       class __proto__.json (file name = class key)  -> counted=1 skipped=0
+check                    Object.prototype polluted afterwards  -> 1
