@@ -1,0 +1,31 @@
+test hands 128225 users 4114; val hands 76910 users 4209; users in both 0
+
+## master
+              test    val     diff(pts)
+thumbsUp        84.4    83.0     -1.5  (n 4940/2954)
+shaka           58.7    60.0      1.4  (n 4936/2968)
+fist            95.6    97.1      1.5  (n 4877/2923)
+pointing        98.8    98.7     -0.1  (n 4939/2960)
+openPalm        44.4    42.6     -1.7  (n 9970/5969)
+falseTrig       27.6    27.7      0.1 
+noGestureTrig   53.3    54.6      1.3 
+
+## shaka.2 up.25
+              test    val     diff(pts)
+thumbsUp        87.8    85.8     -2.0  (n 4940/2954)
+shaka           93.5    94.5      1.0  (n 4936/2968)
+fist            95.1    96.5      1.4  (n 4877/2923)
+pointing        98.8    98.7     -0.1  (n 4939/2960)
+openPalm        44.4    42.6     -1.7  (n 9970/5969)
+falseTrig       28.4    28.6      0.2 
+noGestureTrig   53.6    56.6      3.0 
+
+## shaka.3 up.25
+              test    val     diff(pts)
+thumbsUp        87.8    85.8     -2.0  (n 4940/2954)
+shaka           90.6    90.9      0.3  (n 4936/2968)
+fist            95.1    96.5      1.4  (n 4877/2923)
+pointing        98.8    98.7     -0.1  (n 4939/2960)
+openPalm        44.4    42.6     -1.7  (n 9970/5969)
+falseTrig       28.4    28.6      0.2 
+noGestureTrig   53.6    56.6      3.0 
