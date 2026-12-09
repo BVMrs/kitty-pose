@@ -1,0 +1,8 @@
+1 baseline (font ready, share ok)      events=[share@176, shared] unhandled=[]
+2 font never loads (offline, no Anton) events=[share@1683, shared] unhandled=[]
+3 double tap 150 ms apart              events=[share@184, share@318, download, shared] unhandled=[]
+4 double tap 30 ms apart               events=[share@178, share@204, download, shared] unhandled=[]
+5 toBlob returns null                  events=[share@158, shared] unhandled=[]
+6 share NotAllowedError (activation)   events=[share@161, download] unhandled=[]
+7 share AbortError (user cancel)       events=[share@164] unhandled=[]
+8 canShare absent (desktop)            events=[download] unhandled=[]
