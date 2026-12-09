@@ -1,0 +1,12 @@
+hands 24687 
+recall (thumbsUp shaka fist pointing openPalm)
+none                        0.85  0.54  0.95  0.99  0.90
+right edge, 0% outside      0.85  0.54  0.95  0.99  0.90
+right edge, 25% outside     0.91  0.38  0.96  0.99  0.41
+right edge, 50% outside     0.97  0.40  0.96  0.99  0.41
+bottom edge, 0% outside     0.85  0.54  0.95  0.99  0.90
+bottom edge, 25% outside    0.87  0.62  0.88  0.98  0.95
+bottom edge, 50% outside    0.89  0.71  0.84  0.78  0.99
+top edge, 0% outside        0.85  0.54  0.95  0.99  0.90
+top edge, 25% outside       0.00  0.07  0.98  0.01  0.00
+top edge, 50% outside       0.00  0.10  0.99  0.01  0.00

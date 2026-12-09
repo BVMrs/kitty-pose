@@ -1,0 +1,6 @@
+hands 29666
+thumbsUp   inside: n=4940 recall 0.849 | 1-4 pts out: n=0 recall 0.000 | 5+ pts out: n=0 recall 0.000
+shaka      inside: n=4936 recall 0.537 | 1-4 pts out: n=0 recall 0.000 | 5+ pts out: n=0 recall 0.000
+fist       inside: n=4877 recall 0.945 | 1-4 pts out: n=0 recall 0.000 | 5+ pts out: n=0 recall 0.000
+pointing   inside: n=4943 recall 0.989 | 1-4 pts out: n=0 recall 0.000 | 5+ pts out: n=0 recall 0.000
+openPalm   inside: n=9968 recall 0.503 | 1-4 pts out: n=2 recall 1.000 | 5+ pts out: n=0 recall 0.000
