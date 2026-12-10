@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><title>mp-upgrade</title>
+<script type="module">
+// ?v=v0|v1 : tasks-vision package dir served locally under ./pkg/<v>/ ; same float16 hand model for both.
+import { handFeatures } from "./memes.js";
+const v = new URLSearchParams(location.search).get("v");
+const { HandLandmarker, FilesetResolver } = await import(`./pkg/${v}/vision_bundle.mjs`);
+const GEST = ["thumbsUp", "shaka", "fist", "pointing", "openPalm"];
+const buf = new Uint8Array(await (await fetch("./model/hand.task")).arrayBuffer());
+const t0 = performance.now();
+const fs = await FilesetResolver.forVisionTasks(new URL(`./pkg/${v}/wasm`, location.href).href);
+const hand = await HandLandmarker.createFromOptions(fs, { baseOptions: { modelAssetBuffer: buf, delegate: "CPU" }, runningMode: "IMAGE", numHands: 2 });
+const initMs = performance.now() - t0;
+const list = await (await fetch("./list.json")).json();
+const rows = [];
+const t1 = performance.now();
+for (const [cls, file] of list) {
+  const img = new Image(); img.src = `./img/${cls}/${file}`; await img.decode();
+  const r = hand.detect(img);
+  const hands = r.landmarks || [];
+  const aspect = img.naturalWidth / img.naturalHeight;
+  const f = handFeatures(hands, null, aspect);
+  rows.push({ cls, file, n: hands.length, g: GEST.find((g) => f[g]) || "none", lm: hands.map((h) => h.map((p) => [p.x, p.y, p.z])) });
+}
+await fetch("./result", { method: "POST", body: JSON.stringify({ v, initMs, perImgMs: (performance.now() - t1) / list.length, rows }) });
+document.title = "done";
+</script>

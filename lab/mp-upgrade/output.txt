@@ -1,0 +1,15 @@
+v0 init ms 985 per-image ms 103.2
+v1 init ms 559 per-image ms 128.2
+class | found v0 | found v1 | recall(all) v0 | v1 | same gesture | mean landmark shift (x,y; frame units) when both found
+call | 53 | 53 | 0.55 | 0.55 | 60/60 | 0.0000
+fist | 53 | 53 | 0.87 | 0.87 | 60/60 | 0.0000
+four | 53 | 53 | - | - | 60/60 | 0.0000
+like | 54 | 54 | 0.75 | 0.75 | 60/60 | 0.0000
+ok | 53 | 53 | - | - | 60/60 | 0.0000
+one | 55 | 55 | 0.80 | 0.80 | 60/60 | 0.0000
+palm | 54 | 54 | 0.77 | 0.77 | 60/60 | 0.0000
+peace | 54 | 54 | - | - | 60/60 | 0.0000
+rock | 49 | 49 | - | - | 60/60 | 0.0000
+stop | 53 | 53 | 0.13 | 0.13 | 60/60 | 0.0000
+three | 54 | 54 | - | - | 60/60 | 0.0000
+same gesture overall 660/660
