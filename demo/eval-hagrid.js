@@ -23,7 +23,9 @@
 // Prediction for one hand: the first of GESTURES that handFeatures([hand], null, aspect) fires, else "none".
 // Hands without 21 landmarks (MediaPipe failed on them) are skipped and counted.
 //
-// Usage: node demo/eval-hagrid.js [--dir DIR] [--json]
+// Usage: node demo/eval-hagrid.js [--dir DIR] [--json] [--check [FILE]]
+//   --check exits 1 when a per-class recall falls more than 0.01 below, or a false-trigger rate rises more than
+//   0.005 above, the stored baseline in demo/thresholds.json (owner decision, issue #97).
 //   DIR defaults to <fetch-hagrid dest>/annotations/test ($HAGRID_DIR or ~/.cache/agent-data/kitty-pose/hagrid-v2).
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -171,14 +173,34 @@ export function formatReport(r) {
   return out.join("\n");
 }
 
+const THRESHOLDS = fileURLToPath(new URL("./thresholds.json", import.meta.url));
+
+// Compare a result with the stored baseline; returns the list of failure messages (empty = pass).
+export function checkThresholds(r, t) {
+  const fails = [], tol = t.tolerance;
+  const recallOf = (c, g) => { const row = r.conf[c] || {}, n = sum(row); return ratio(row[g] || 0, n); };
+  const classOf = { thumbsUp: ["like", "thumbsUp"], shaka: ["call", "shaka"], fist: ["fist", "fist"],
+    pointing: ["one", "pointing"], palm: ["palm", "openPalm"], stop: ["stop", "openPalm"] };
+  for (const [k, min] of Object.entries(t.recall)) {
+    const v = recallOf(...classOf[k]);
+    if (!(v >= min - tol.recallDrop)) fails.push(`recall ${k} ${f3(v)} < ${min} - ${tol.recallDrop}`);
+  }
+  const ft = { distinct: r.falseTrigger.rate, noGesture: r.noGesture.rate };
+  for (const [k, max] of Object.entries(t.falseTrigger)) {
+    if (!(ft[k] <= max + tol.falseTriggerRise)) fails.push(`false trigger ${k} ${f3(ft[k])} > ${max} + ${tol.falseTriggerRise}`);
+  }
+  return fails;
+}
+
 export function main(argv) {
-  let dir = join(defaultDest(), "annotations", "test"), json = false,
+  let dir = join(defaultDest(), "annotations", "test"), json = false, check = null,
     sizesFile = join(defaultDest(), "sizes.json");
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--dir") dir = argv[++i];
     else if (argv[i] === "--json") json = true;
     else if (argv[i] === "--sizes") sizesFile = argv[++i];
-    else { console.error(`unknown option ${argv[i]}\nusage: node demo/eval-hagrid.js [--dir DIR] [--sizes sizes.json] [--json]`); return 2; }
+    else if (argv[i] === "--check") check = argv[i + 1] && !argv[i + 1].startsWith("--") ? argv[++i] : THRESHOLDS;
+    else { console.error(`unknown option ${argv[i]}\nusage: node demo/eval-hagrid.js [--dir DIR] [--sizes sizes.json] [--json] [--check [FILE]]`); return 2; }
   }
   if (!existsSync(dir)) { console.error(`no HaGRID annotations in ${dir}; run: node demo/fetch-hagrid.mjs`); return 1; }
   // With sizes.json ({id: [w, h]}) every hand gets its image's aspect. Without it the true aspect is unknown, so
@@ -193,6 +215,14 @@ export function main(argv) {
   else for (const r of runs) {
     if (r.name) console.log(`=== assumed aspect ${r.name} (no sizes.json at ${sizesFile}: true image sizes unknown) ===`);
     console.log(formatReport(r) + "\n");
+  }
+  if (check) {
+    // the stored baseline was measured on square frames, so without sizes check the 1:1 run
+    const r = runs.find((x) => x.name === "1:1") || runs[0];
+    const fails = checkThresholds(r, JSON.parse(readFileSync(check, "utf8")));
+    for (const f of fails) console.error(`FAIL ${f}`);
+    console.error(fails.length ? `check: ${fails.length} regression(s) against ${check}` : `check: ok against ${check}`);
+    return fails.length ? 1 : 0;
   }
   return 0;
 }
