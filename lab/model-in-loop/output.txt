@@ -1,0 +1,12 @@
+class  n  detected  | mapped: recall(of all) recall(of detected) | fires, true aspect (none/other gestures)
+call    60   88 % | shaka    asp1   50 %/  57 %  true   55 %/  62 % | {"shaka":33,"none":21,"thumbsUp":2,"fist":2,"pointing":1,"openPalm":1}
+fist    60   88 % | fist     asp1   87 %/  98 %  true   87 %/  98 % | {"fist":52,"none":7,"openPalm":1}
+four    60   88 % | | {"none":52,"openPalm":8}
+like    60   90 % | thumbsUp asp1   63 %/  70 %  true   75 %/  83 % | {"thumbsUp":45,"openPalm":2,"none":8,"fist":4,"pointing":1}
+ok      60   88 % | | {"none":52,"openPalm":6,"fist":2}
+one     60   92 % | pointing asp1   80 %/  87 %  true   80 %/  87 % | {"pointing":48,"fist":3,"none":8,"openPalm":1}
+palm    60   90 % | openPalm asp1   78 %/  87 %  true   77 %/  85 % | {"openPalm":46,"none":11,"fist":2,"pointing":1}
+peace   60   90 % | | {"none":55,"openPalm":4,"fist":1}
+rock    60   82 % | | {"none":52,"pointing":1,"openPalm":5,"fist":2}
+stop    60   88 % | openPalm asp1   13 %/  15 %  true   13 %/  15 % | {"none":52,"openPalm":8}
+three   60   90 % | | {"none":50,"openPalm":7,"fist":2,"pointing":1}

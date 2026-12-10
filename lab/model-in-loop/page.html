@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><title>model-in-loop</title>
+<script type="module">
+import { HandLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+import { handFeatures } from "./memes.js";
+const MP = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
+const MODEL = "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
+const GEST = ["thumbsUp", "shaka", "fist", "pointing", "openPalm"];
+const buf = new Uint8Array(await (await fetch(MODEL)).arrayBuffer());
+const fs = await FilesetResolver.forVisionTasks(MP);
+const hand = await HandLandmarker.createFromOptions(fs, { baseOptions: { modelAssetBuffer: buf, delegate: "CPU" }, runningMode: "IMAGE", numHands: 2 });
+const list = await (await fetch("./list.json")).json();
+const rows = [];
+for (const [cls, file] of list) {
+  const img = new Image(); img.src = `./img/${cls}/${file}`; await img.decode();
+  const r = hand.detect(img);
+  const hands = r.landmarks || [];
+  const aspect = img.naturalWidth / img.naturalHeight;
+  const fire = (a) => { const f = handFeatures(hands, null, a); return GEST.find((g) => f[g]) || "none"; };
+  rows.push({ cls, file, w: img.naturalWidth, h: img.naturalHeight, n: hands.length, g1: fire(1), g: fire(aspect) });
+}
+await fetch("./result", { method: "POST", body: JSON.stringify(rows) });
+document.title = "done";
+</script>
