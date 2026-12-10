@@ -24,7 +24,16 @@ node demo/fetch-hagrid.mjs     # ~105 MB download (594 MB on disk) into ~/.cache
 node demo/eval-hagrid.js       # ~12 s, one CPU core, no GPU; --json for machine-readable output, --dir DIR
 node demo/eval-hagrid.js --check   # exit 1 if recall or false triggers regress past demo/thresholds.json (D-29)
 ```
-Options of the fetch: `--dest DIR` (or `$HAGRID_DIR`), `--url URL`, `--expect SHA256`, `--no-verify`. With the
+
+### Val vs test, and `--check`
+- `node demo/fetch-hagrid.mjs --split val` fetches `annotations/val/` (~64 MB, own pinned sha256, manifest
+  `SHA256SUMS.val`); `node demo/eval-hagrid.js --split val` scores it.
+- **Rule:** tune `fingerState`/`handFeatures` thresholds on **val**, report **test**, and never edit
+  `demo/thresholds.json` after looking at a test run in the same PR (otherwise the reported number is fitted to the benchmark).
+- `node demo/eval-hagrid.js --check [FILE]` (default `demo/thresholds.json`, the baseline decided in issue #97) exits 1
+  with one `FAIL` line per regression past the tolerance, 0 otherwise. `npm test` covers the exit codes on `test/fixtures/hagrid`.
+
+Options of the fetch: `--split test|val`, `--dest DIR` (or `$HAGRID_DIR`), `--url URL`, `--expect SHA256`, `--no-verify`. With the
 cache already matching, nothing is downloaded. Needs only Node and network for the first fetch.
 
 ## Sample results
@@ -56,7 +65,6 @@ dominated by `four` (42.8 %: four fingers up is an open palm minus the thumb). T
 run in [../DEMO.md](../DEMO.md), as expected: the code did not change.
 
 ## Limits and next steps
-- No `--check` thresholds, so a regression does not fail anything yet.
 - HaGRID hands are shot from a distance at varied angles, not a selfie camera held at arm's length; the app's real
   recall may differ. The look-alike grouping is a judgement call (issue #32 discusses it).
 - Face poses are not covered here: see [face-regression](face-regression.md).

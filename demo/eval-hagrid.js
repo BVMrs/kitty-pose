@@ -23,10 +23,10 @@
 // Prediction for one hand: the first of GESTURES that handFeatures([hand], null) fires, else "none".
 // Hands without 21 landmarks (MediaPipe failed on them) are skipped and counted.
 //
-// Usage: node demo/eval-hagrid.js [--dir DIR] [--json] [--check [FILE]]
+// Usage: node demo/eval-hagrid.js [--split val|test] [--dir DIR] [--json] [--check [FILE]]
 //   --check exits 1 when a per-class recall falls more than 0.01 below, or a false-trigger rate rises more than
 //   0.005 above, the stored baseline in demo/thresholds.json (owner decision, issue #97).
-//   DIR defaults to <fetch-hagrid dest>/annotations/test ($HAGRID_DIR or ~/.cache/agent-data/kitty-pose/hagrid-v2).
+//   DIR defaults to <fetch-hagrid dest>/annotations/<split> (test by default; tune on val; fetch val with fetch-hagrid.mjs --split val; $HAGRID_DIR or ~/.cache/agent-data/kitty-pose/hagrid-v2).
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -180,13 +180,16 @@ export function checkThresholds(r, t) {
 }
 
 export function main(argv) {
-  let dir = join(defaultDest(), "annotations", "test"), json = false, check = null;
+  let dir = null, split = "test", json = false, check = null;
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--dir") dir = argv[++i];
+    else if (argv[i] === "--split") split = argv[++i];
     else if (argv[i] === "--json") json = true;
     else if (argv[i] === "--check") check = argv[i + 1] && !argv[i + 1].startsWith("--") ? argv[++i] : THRESHOLDS;
-    else { console.error(`unknown option ${argv[i]}\nusage: node demo/eval-hagrid.js [--dir DIR] [--json] [--check [FILE]]`); return 2; }
+    else { console.error(`unknown option ${argv[i]}\nusage: node demo/eval-hagrid.js [--split val|test] [--dir DIR] [--json] [--check [FILE]]`); return 2; }
   }
+  if (!["val", "test"].includes(split)) { console.error(`unknown split ${split}`); return 2; }
+  dir ||= join(defaultDest(), "annotations", split);
   if (!existsSync(dir)) { console.error(`no HaGRID annotations in ${dir}; run: node demo/fetch-hagrid.mjs`); return 1; }
   const r = evaluateDir(dir);
   if (json) { const { conf, ...rest } = r; console.log(JSON.stringify({ ...rest, confusion: conf }, null, 1)); }
