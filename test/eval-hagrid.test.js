@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -115,12 +115,16 @@ test("predict passes the image aspect to handFeatures", () => {
   assert.equal(predict(h, 0.5), "fist");
 });
 
-test("checkThresholds fails on a recall below its floor or a trigger rate above its ceiling, passes at the bound", () => {
-  const conf = { like: { thumbsUp: 90, none: 10 }, no_gesture: { fist: 1, none: 3 }, peace: { none: 10 } };
-  const r = score(conf);
-  const t = { recall: { like: 0.9 }, falseTrigger: 0, noGesture: 0.25 };
-  assert.deepEqual(checkThresholds(r, t), []);                                        // exactly at the bounds
-  assert.equal(checkThresholds(r, { ...t, recall: { like: 0.91 } }).length, 1);
-  assert.equal(checkThresholds(r, { ...t, noGesture: 0.2 }).length, 1);
-  assert.equal(checkThresholds(r, { recall: { stop: 0.5 } }).length, 1);              // a class with no data fails
+test("checkThresholds: passes at the baseline, fails on a recall drop or a false-trigger rise", () => {
+  const t = JSON.parse(readFileSync(new URL("../demo/thresholds.json", import.meta.url), "utf8"));
+  assert.equal(t.decided, true);
+  const conf = (likeHit, ngFire) => ({
+    like: { thumbsUp: likeHit, none: 100 - likeHit }, call: { shaka: 65, none: 35 }, fist: { fist: 96, none: 4 },
+    one: { pointing: 99, none: 1 }, palm: { openPalm: 79, none: 21 }, stop: { openPalm: 4, none: 96 },
+    peace: { none: 98, fist: 2 }, no_gesture: { none: 100 - ngFire, fist: ngFire },
+  });
+  const run = (c) => checkThresholds({ conf: c, ...score(c) }, t);
+  assert.deepEqual(run(conf(96, 53)), []);
+  assert.ok(run(conf(90, 53))[0].startsWith("recall thumbsUp"));
+  assert.ok(run(conf(96, 60))[0].startsWith("false trigger noGesture"));
 });

@@ -22,6 +22,7 @@ gesture, and how often do they fire on hands that should trigger nothing? It run
 ```sh
 node demo/fetch-hagrid.mjs     # ~105 MB download (594 MB on disk) into ~/.cache/agent-data/kitty-pose/hagrid-v2
 node demo/eval-hagrid.js       # ~12 s, one CPU core, no GPU; --json for machine-readable output, --dir DIR
+node demo/eval-hagrid.js --check   # exit 1 if recall or false triggers regress past demo/thresholds.json (D-29)
 ```
 Options of the fetch: `--dest DIR` (or `$HAGRID_DIR`), `--url URL`, `--expect SHA256`, `--no-verify`. With the
 cache already matching, nothing is downloaded. Needs only Node and network for the first fetch.

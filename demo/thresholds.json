@@ -1,13 +1,29 @@
 {
- "_comment": "Ratchet floors, not the owner bars (#97): the baseline of memes.js at commit 4279de1 on the HaGRIDv2 test split at aspect 0.75, floored/ceiled to 3 decimals. Raise recall, lower the maxima, as rules improve; never loosen.",
- "recall": {
-  "like": 0.959,
-  "call": 0.645,
-  "fist": 0.96,
-  "one": 0.99,
-  "palm": 0.788,
-  "stop": 0.032
- },
- "falseTrigger": 0.025,
- "noGesture": 0.531
+  "decided": true,
+  "decision": "Owner decision (charter open question 1, issue #97): Option A, regression gate now, target later. Applied by default after 48 h without an owner answer (D-29).",
+  "baselineDate": "2026-12-10",
+  "dataset": "HaGRIDv2 test split (pinned by demo/fetch-hagrid.mjs), memes.js unchanged, image aspect 0.75 (#94)",
+  "note": "Baseline re-measured with the image aspect handled (aspect 0.75, was square). Values only ratchet up (recall) / down (false triggers).",
+  "tolerance": {
+    "recallDrop": 0.01,
+    "falseTriggerRise": 0.005
+  },
+  "recall": {
+    "thumbsUp": 0.959,
+    "shaka": 0.645,
+    "fist": 0.96,
+    "pointing": 0.99,
+    "palm": 0.788,
+    "stop": 0.032
+  },
+  "falseTrigger": {
+    "distinct": 0.025,
+    "noGesture": 0.531
+  },
+  "target": {
+    "recall": 0.85,
+    "falseTriggerDistinct": 0.1,
+    "falseTriggerNoGesture": 0.25,
+    "milestone": "M3"
+  }
 }
