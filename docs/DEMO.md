@@ -45,7 +45,9 @@ else none. Each of the 34 HaGRID classes is in exactly one group:
 - **mapped** (charter): like→thumbsUp, call→shaka, fist→fist, one→pointing, palm and stop→openPalm. Recall and precision.
 - **look-alike (ambiguous)**: dislike, xsign, grip, grabbing→fist; point, thumb_index, thumb_index2, take_picture,
   mute→pointing; stop_inverted, timeout, holy, hand_heart, hand_heart2→openPalm.
-  A landmark rule cannot tell these from a mapped gesture, so firing on them is printed but **not** counted as a false trigger.
+  A landmark rule cannot tell these from a mapped gesture, so firing on them is printed but **not** counted in the
+  "distinct classes" rate. Only dislike, point, mute and stop_inverted are the same pose to a user; the other ten are
+  only the same to the rule and are listed on a "Known false triggers" line (e.g. xsign 97.7 %, take_picture 95.1 %).
 - **distinct (should fire none)**: four, little_finger, middle_finger, ok, peace, peace_inverted, rock, three, three2,
   three3, three_gun, two_up, two_up_inverted. Their trigger rate is the **false-trigger rate**.
 - **Review of three_gun, little_finger, stop_inverted (#32)**: the lab note only reaches its 3,047 of 55,011 (5.5 %) with all three as
@@ -64,7 +66,12 @@ Measured 2026-11-22 (24,772 hands skipped for lack of landmarks; 11.7 s):
 | pointing | one | 4943 | 0.989 | 0.154 |
 | openPalm | palm+stop | 9970 | 0.503 | 0.235 |
 
-False triggers (re-measured 2026-11-22 after the split change): distinct gestures 5.1 % (3,251 of 64,290),
+Per class: `palm` recall 0.901 (9/5000 skipped), `stop` recall **0.104** (21/5000 skipped); the pooled 0.503 hides
+that `stop` (flat hand, thumb against the palm) is not detected. Recall is conditional on HaGRID's MediaPipe landmarks
+existing; the report prints skipped/total per class (timeout 51 %, hand_heart2 47 %, holy 41 %, xsign 40 %,
+take_picture 29 % skipped). `--json` has `perClass` and `falseTriggerRates`.
+
+False triggers: there is no single "the" number, the report prints three side by side (re-measured 2026-11-22 after the split change): distinct classes 5.1 % (3,251 of 64,290),
 no_gesture 56.8 % (345 of 607), both together 5.5 % (3,596 of 64,897), and every unmapped class including
 look-alikes 43.3 % (63,349 of 146,205). The lab note's 5.5 % (3,047 of 55,011) used the old split without the two
 moved classes; the per-class counts are otherwise the same as `lab/2026-11-18-hagrid-baseline.md` on `agents/lab`. Precision counts fires on all other classes,

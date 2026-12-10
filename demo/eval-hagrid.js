@@ -53,6 +53,9 @@ export const AMBIGUOUS = {
   hand_heart: "openPalm",
   hand_heart2: "openPalm",
 };
+// Subset of AMBIGUOUS that a user would call the same pose as the mapped gesture; the rest are only the same to the rule
+// and are reported as "known false triggers".
+export const SAME_POSE = ["dislike", "point", "mute", "stop_inverted"];
 export const NONE = ["four", "little_finger", "middle_finger", "ok", "peace", "peace_inverted", "rock", "three", "three2",
   "three3", "three_gun", "two_up", "two_up_inverted"];
 export const NO_GESTURE = "no_gesture";
@@ -74,12 +77,14 @@ export function predict(hand) {
 // Confusion counts {class: {prediction: n}} from one parsed annotation file (HaGRIDv2 format:
 // {id: {labels: [...], hand_landmarks: [[[x, y] x21] | [], ...]}}). Only boxes labelled with the file's class count.
 export function countFile(cls, json, conf = {}, skip = { noLandmarks: 0 }) {
+  const by = (skip.byClass ||= {}), c0 = (by[cls] ||= { skipped: 0, total: 0 });
   for (const id in json) {
     const e = json[id], L = e.hand_landmarks || [];
     (e.labels || []).forEach((lab, i) => {
       if (lab !== cls) return;
+      c0.total++;
       const h = L[i];
-      if (!Array.isArray(h) || h.length !== 21) { skip.noLandmarks++; return; }
+      if (!Array.isArray(h) || h.length !== 21) { skip.noLandmarks++; c0.skipped++; return; }
       const p = predict(h.map(([x, y]) => ({ x, y })));
       const row = (conf[cls] ||= {});
       row[p] = (row[p] || 0) + 1;
@@ -92,7 +97,7 @@ const sum = (row = {}) => Object.values(row).reduce((a, b) => a + b, 0);
 const fired = (row = {}) => sum(row) - (row.none || 0);
 const ratio = (a, b) => (b ? a / b : NaN);
 
-export function score(conf) {
+export function score(conf, byClass = {}) {
   const unknown = Object.keys(conf).filter((c) => !groupOf(c));
   if (unknown.length) throw new Error(`unknown HaGRID classes (add them to a group): ${unknown.join(", ")}`);
   const of = (g) => Object.keys(conf).filter((c) => groupOf(c) === g);
@@ -110,14 +115,28 @@ export function score(conf) {
     return { n, triggered: t, rate: ratio(t, n) };
   };
   const perClass = (classes) => Object.fromEntries(classes.sort().map((c) => [c, { ...rate([c]), counts: conf[c] }]));
+  // Per HaGRID class (palm and stop separate): scored hands, skipped/total, trigger rate, and recall for mapped classes.
+  const classNames = [...new Set([...Object.keys(conf), ...Object.keys(byClass)])].sort();
+  const perClassAll = Object.fromEntries(classNames.map((c) => {
+    const sk = byClass[c] || { skipped: 0, total: sum(conf[c]) };
+    const o = { group: groupOf(c), ...rate([c]), skipped: sk.skipped, total: sk.total,
+      skipRate: ratio(sk.skipped, sk.total), counts: conf[c] || {} };
+    if (c in MAPPED) { o.gesture = MAPPED[c]; o.recall = ratio((conf[c] || {})[MAPPED[c]] || 0, o.n); }
+    return [c, o];
+  }));
   const none = of("none"), amb = of("ambiguous"), ng = of("no_gesture");
   return {
     gestures,
+    perClass: perClassAll,
+    // The three false-trigger rates, side by side; there is no single "the" number.
+    falseTriggerRates: { distinct: rate(none), noGesture: rate(ng), allNonMapped: rate([...none, ...ng, ...amb]) },
+    knownFalseTriggers: amb.filter((c) => !SAME_POSE.includes(c) && fired(conf[c]) > 0).sort(),
     falseTrigger: { ...rate(none), classes: none.sort() },          // the headline number
     noGesture: rate(ng),
     noneWithNoGesture: rate([...none, ...ng]),                        // the lab note's 5.5 % used the old split (see header)
     allUnmapped: rate([...none, ...ng, ...amb]),                      // = the charter's literal "unmapped = none" (43 %)
-    ambiguous: Object.fromEntries(Object.entries(perClass(amb)).map(([c, r]) => [c, { looksLike: AMBIGUOUS[c], ...r }])),
+    ambiguous: Object.fromEntries(Object.entries(perClass(amb)).map(([c, r]) => [c,
+      { looksLike: AMBIGUOUS[c], samePose: SAME_POSE.includes(c), ...r }])),
     none: perClass([...none]),
   };
 }
@@ -127,7 +146,7 @@ export function evaluateDir(dir) {
   const files = readdirSync(dir).filter((f) => f.endsWith(".json")).sort();
   for (const fn of files) countFile(fn.slice(0, -5), JSON.parse(readFileSync(join(dir, fn), "utf8")), conf, skip);
   const missing = ALL_CLASSES.filter((c) => !files.includes(`${c}.json`));
-  return { dir, files: files.length, missing, skipped: skip.noLandmarks, conf, ...score(conf) };
+  return { dir, files: files.length, missing, skipped: skip.noLandmarks, conf, ...score(conf, skip.byClass) };
 }
 
 const pct = (x) => (Number.isNaN(x) ? "  n/a" : `${(100 * x).toFixed(1).padStart(5)} %`);
@@ -138,23 +157,36 @@ export function formatReport(r) {
   out.push(`HaGRIDv2 test split: ${r.dir}`);
   out.push(`${r.files} class files, ${r.skipped} hands skipped (no 21 landmarks)` +
     (r.missing.length ? `, MISSING: ${r.missing.join(", ")}` : ""));
+  out.push("Recall is conditional on HaGRID's own MediaPipe landmarks existing for the hand (skipped hands are not scored),");
+  out.push("so it is not end-to-end recall; skipped/total per class is listed below.");
   out.push("", "Mapped gestures (precision counts fires on every other class, look-alikes included)");
   out.push("gesture    HaGRID class     n      recall  precision");
   for (const [g, s] of Object.entries(r.gestures)) {
     out.push(`${g.padEnd(10)} ${s.classes.join("+").padEnd(12)} ${String(s.n).padStart(6)}   ${f3(s.recall)}   ${f3(s.precision)}`);
   }
   const line = (label, x) => `${label.padEnd(44)} ${pct(x.rate)}  (${x.triggered} of ${x.n})`;
-  out.push("", "False triggers (a hand that fires any gesture)");
-  out.push(line(`distinct gestures (${r.falseTrigger.classes.length} classes)`, r.falseTrigger));
-  out.push(line("no_gesture", r.noGesture));
-  out.push(line("both together (lab note's 5.5 % was on the old split)", r.noneWithNoGesture));
-  out.push(line("all unmapped incl. look-alikes (not scored)", r.allUnmapped));
+  out.push("", "Per HaGRID class (recall = share firing the mapped gesture)");
+  out.push("class          gesture     n      recall  skipped/total");
+  for (const c of Object.keys(MAPPED)) {
+    const p = r.perClass[c]; if (!p) continue;
+    out.push(`${c.padEnd(14)} ${p.gesture.padEnd(10)} ${String(p.n).padStart(6)}   ${f3(p.recall)}   ${p.skipped}/${p.total}`);
+  }
+  const heavy = Object.entries(r.perClass).filter(([, p]) => p.skipRate >= 0.25).sort((a, b) => b[1].skipRate - a[1].skipRate);
+  if (heavy.length) out.push("Classes where MediaPipe missed >= 25 % of hands (rates below are conditional on a found hand): " +
+    heavy.map(([c, p]) => `${c} ${Math.round(100 * p.skipRate)} %`).join(", "));
+  out.push("", "False triggers (a hand that fires any gesture); three rates, no single \"the\" number");
+  out.push(line(`distinct classes (${r.falseTrigger.classes.length} hand-picked classes)`, r.falseTriggerRates.distinct));
+  out.push(line("no_gesture", r.falseTriggerRates.noGesture));
+  out.push(line("all non-mapped classes (charter's definition)", r.falseTriggerRates.allNonMapped));
+  out.push(line("distinct + no_gesture (old lab-note split)", r.noneWithNoGesture));
   out.push("", `Look-alike (ambiguous) classes, not counted as false triggers (${Object.keys(r.ambiguous).length}):`);
-  out.push("class          looks like   fires    n      top prediction");
+  out.push("class          looks like   fires    n      top prediction   same pose to a user?");
   for (const [c, a] of Object.entries(r.ambiguous)) {
     const top = Object.entries(a.counts || {}).sort((x, y) => y[1] - x[1])[0] || ["-", 0];
-    out.push(`${c.padEnd(14)} ${a.looksLike.padEnd(10)} ${pct(a.rate)} ${String(a.n).padStart(6)}   ${top[0]} ${top[1]}`);
+    out.push(`${c.padEnd(14)} ${a.looksLike.padEnd(10)} ${pct(a.rate)} ${String(a.n).padStart(6)}   ${`${top[0]} ${top[1]}`.padEnd(16)} ${a.samePose ? "yes" : "no, only to the rule"}`);
   }
+  out.push("Known false triggers (look-alikes that are not the same pose to a user): " +
+    (r.knownFalseTriggers.map((c) => `${c} ${pct(r.ambiguous[c].rate).trim()}`).join(", ") || "none"));
   out.push("", "Distinct-gesture classes (should fire none):");
   for (const [c, a] of Object.entries(r.none)) out.push(`${c.padEnd(16)} ${pct(a.rate)}  (${a.triggered} of ${a.n})`);
   return out.join("\n");
