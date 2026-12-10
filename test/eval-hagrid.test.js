@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
-  ALL_CLASSES, AMBIGUOUS, GESTURES, MAPPED, NONE, NO_GESTURE, countFile, evaluateDir, formatReport, groupOf, main, score,
+  ALL_CLASSES, AMBIGUOUS, GESTURES, MAPPED, NONE, NO_GESTURE, countFile, predict, evaluateDir, formatReport, groupOf, main, score,
 } from "../demo/eval-hagrid.js";
 
 // Synthetic hand as HaGRIDv2 stores it: 21 [x, y] pairs, fingers up (same shape as test/memes.test.js).
@@ -104,6 +104,28 @@ test("main exits 1 with a hint when the data is not fetched", () => {
     assert.equal(main(["--dir", join(tmpdir(), "no-such-hagrid-dir")]), 1);
     assert.match(msg, /fetch-hagrid/);
   } finally { console.error = err; }
+});
+
+test("predict takes the image aspect: the same landmarks differ at 1 vs 9:16", () => {
+  // thumb pointing up-and-out: long enough in a square image, too short once x shrinks (portrait frame)
+  const P = (dx, dy) => ({ x: 0.5 + dx * 0.1, y: 0.8 + dy * 0.1 });
+  const h = [P(0, 0), P(-0.4, -0.3), P(-0.7, -0.6), P(-0.72, -0.6), P(-1.2, -1.0)];
+  for (const x of [-0.3, 0, 0.3, 0.55]) h.push(P(x, -1.0), P(x, -1.4), P(x, -1.2), P(x, -0.95));
+  assert.ok(predict.length >= 2);
+  assert.equal(predict(h, 1), "thumbsUp");
+  assert.equal(predict(h, 16 / 9), "thumbsUp");
+  assert.equal(predict(h, 9 / 16), "fist");
+});
+
+test("countFile with sizes uses per-image aspect and counts hands without a size apart", () => {
+  const up = hand([1, 0, 0, 0, 0]);
+  const json = { a: { labels: ["like"], hand_landmarks: [up] }, b: { labels: ["like"], hand_landmarks: [up] } };
+  const skip = { noLandmarks: 0, noSize: 0 };
+  const { conf } = countFile("like", json, {}, skip, { sizes: { a: [1920, 1080] } });
+  assert.equal(skip.noSize, 1);
+  assert.equal(Object.values(conf.like).reduce((x, y) => x + y, 0), 1);
+  const wide = countFile("like", { a: json.a }, {}, undefined, { aspect: 16 / 9 }).conf.like;
+  assert.deepEqual(conf.like, wide);
 });
 
 import { readFileSync } from "node:fs";

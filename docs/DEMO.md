@@ -54,21 +54,23 @@ else none. Each of the 34 HaGRID classes is in exactly one group:
   pinky). stop_inverted (4.9 %) stays a look-alike: it is "stop" turned over and openPalm fires on it legitimately.
 - **no_gesture**: its own line. It is what the app sees between poses, but the test split has only 607 such hands.
 
-Measured 2026-11-22 (24,772 hands skipped for lack of landmarks; 11.7 s):
+Measured 2026-12-06 (24,772 hands skipped for lack of landmarks). **The earlier numbers (2026-11-22: thumbsUp recall
+0.849, false triggers 5.1 %) assumed square images**: the eval passed no aspect to `handFeatures()`, but HaGRID
+landmarks are normalised per axis and the images are not square (#94). The true per-image size is not in the
+annotations, so until a `sizes.json` exists the eval prints a band (assumed width/height of 9:16, 1:1, 16:9):
 
-| gesture | class | n | recall | precision |
+| gesture | class | recall 9:16 | recall 1:1 | recall 16:9 |
 |---|---|---|---|---|
-| thumbsUp | like | 4940 | 0.849 | 0.838 |
-| shaka | call | 4936 | 0.537 | 0.640 |
-| fist | fist | 4877 | 0.945 | 0.196 |
-| pointing | one | 4943 | 0.989 | 0.154 |
-| openPalm | palm+stop | 9970 | 0.503 | 0.235 |
+| thumbsUp | like | 0.985 | 0.849 | 0.222 |
+| shaka | call | 0.725 | 0.537 | 0.311 |
+| fist | fist | 0.967 | 0.945 | 0.940 |
+| pointing | one | 0.990 | 0.989 | 0.978 |
+| openPalm | palm+stop | 0.288 | 0.503 | 0.680 |
 
-False triggers (re-measured 2026-11-22 after the split change): distinct gestures 5.1 % (3,251 of 64,290),
-no_gesture 56.8 % (345 of 607), both together 5.5 % (3,596 of 64,897), and every unmapped class including
-look-alikes 43.3 % (63,349 of 146,205). The lab note's 5.5 % (3,047 of 55,011) used the old split without the two
-moved classes; the per-class counts are otherwise the same as `lab/2026-11-18-hagrid-baseline.md` on `agents/lab`. Precision counts fires on all other classes,
-look-alikes included, so it is low for fist and pointing.
+False triggers on the 13 distinct gestures: 0.8 % (496 of 64,290) at 9:16, 5.1 % (3,251) at 1:1, 9.6 % (6,150) at
+16:9. No single number is a measurement of the app until the sizes are known; do not tune thresholds against
+one point of the band. With `sizes.json` (`{ "<image id>": [width, height] }`, in the dataset dir or `--sizes FILE`)
+each hand is scored at its own image's aspect, and hands whose image has no size are counted and left out.
 
 ## M2 face regression: dump a clip, replay it in `npm test`
 No open, licence-clean dataset covers our face poses, and only video covers head turn and tilt, so the face check
