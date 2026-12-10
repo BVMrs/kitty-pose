@@ -105,3 +105,20 @@ test("main exits 1 with a hint when the data is not fetched", () => {
     assert.match(msg, /fetch-hagrid/);
   } finally { console.error = err; }
 });
+
+import { readFileSync } from "node:fs";
+import { checkThresholds } from "../demo/eval-hagrid.js";
+
+test("checkThresholds: passes at the baseline, fails on a recall drop or a false-trigger rise", () => {
+  const t = JSON.parse(readFileSync(new URL("../demo/thresholds.json", import.meta.url), "utf8"));
+  assert.equal(t.decided, true);
+  const conf = (likeHit, ngFire) => ({
+    like: { thumbsUp: likeHit, none: 100 - likeHit }, call: { shaka: 54, none: 46 }, fist: { fist: 95, none: 5 },
+    one: { pointing: 99, none: 1 }, palm: { openPalm: 90, none: 10 }, stop: { openPalm: 10, none: 90 },
+    peace: { none: 95, fist: 5 }, no_gesture: { none: 100 - ngFire, fist: ngFire },
+  });
+  const run = (c) => checkThresholds({ conf: c, ...score(c) }, t);
+  assert.deepEqual(run(conf(85, 57)), []);
+  assert.ok(run(conf(80, 57))[0].startsWith("recall thumbsUp"));
+  assert.ok(run(conf(85, 60))[0].startsWith("false trigger noGesture"));
+});
