@@ -6,7 +6,7 @@ real run, and its limits. The short version (status and commands) is in [../DEMO
 | Demo | What it shows | Status | Page |
 |---|---|---|---|
 | The app (`index.html`) | Strike a pose in front of the camera, get the cat meme; everything on the device | works in headless Chromium; iPhone Safari not checked | [app.md](app.md) |
-| `demo/eval-hagrid.js` | How well the hand rules in `memes.js` recognise 5 gestures on 201k real hands (HaGRIDv2) | works; no pass/fail thresholds yet | [hagrid-eval.md](hagrid-eval.md) |
+| `demo/eval-hagrid.js` | How well the hand rules in `memes.js` recognise 5 gestures on 201k real hands (HaGRIDv2) | works; --check gates regressions (D-29) | [hagrid-eval.md](hagrid-eval.md) |
 | `demo/face-dump.mjs` + `npm test` | Plays face clips into the real app as the camera, dumps what it saw, replays the dumps through the meme logic | works; 3 CC BY clips | [face-regression.md](face-regression.md) |
 | `demo/offline-check.mjs` | After one online visit the app starts and detects with no network | works in Chromium; iPhone not checked | [offline-check.md](offline-check.md) |
 | `demo/snap-check.mjs` | The shared meme keeps the part of the camera frame the live view shows | works in Chromium; iPhone frame size assumed | [snap-check.md](snap-check.md) |
