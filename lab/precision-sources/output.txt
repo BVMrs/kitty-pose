@@ -1,0 +1,24 @@
+
+=== aspect 1 ===
+thumbsUp  tp 4192  fires 5003  precision(all) 0.838  precision(excl look-alikes) 0.922  by: {"distinct":29,"no_gesture":43,"lookalike":455,"other_mapped":284}
+          top false sources: fist 248, grip 156, xsign 106, holy 79, no_gesture 43
+shaka     tp 2650  fires 4139  precision(all) 0.640  precision(excl look-alikes) 0.843  by: {"distinct":486,"no_gesture":2,"lookalike":994,"other_mapped":7}
+          top false sources: hand_heart2 610, little_finger 480, grabbing 171, grip 148, point 19
+fist      tp 4611  fires 23578  precision(all) 0.196  precision(excl look-alikes) 0.833  by: {"distinct":54,"no_gesture":110,"lookalike":18043,"other_mapped":760}
+          top false sources: xsign 5621, dislike 4876, grip 2265, point 2249, grabbing 1560
+pointing  tp 4890  fires 31705  precision(all) 0.154  precision(excl look-alikes) 0.965  by: {"distinct":135,"no_gesture":17,"lookalike":26636,"other_mapped":27}
+          top false sources: thumb_index2 8808, take_picture 6345, thumb_index 4925, mute 4439, point 1276
+openPalm  tp 5015  fires 21380  precision(all) 0.235  precision(excl look-alikes) 0.647  by: {"distinct":2547,"no_gesture":173,"lookalike":13625,"other_mapped":20}
+          top false sources: hand_heart 5883, holy 2591, four 2128, hand_heart2 1998, timeout 1670
+
+=== aspect 0.75 ===
+thumbsUp  tp 4742  fires 5576  precision(all) 0.850  precision(excl look-alikes) 0.944  by: {"distinct":28,"no_gesture":42,"lookalike":553,"other_mapped":211}
+          top false sources: grip 262, fist 176, xsign 117, point 50, holy 45
+shaka     tp 3186  fires 4602  precision(all) 0.692  precision(excl look-alikes) 0.932  by: {"distinct":220,"no_gesture":4,"lookalike":1183,"other_mapped":9}
+          top false sources: hand_heart2 866, little_finger 217, grabbing 177, grip 68, point 23
+fist      tp 4682  fires 25291  precision(all) 0.185  precision(excl look-alikes) 0.925  by: {"distinct":55,"no_gesture":115,"lookalike":20228,"other_mapped":211}
+          top false sources: xsign 5608, dislike 4878, grip 3667, point 2449, grabbing 1741
+pointing  tp 4894  fires 31438  precision(all) 0.156  precision(excl look-alikes) 0.963  by: {"distinct":137,"no_gesture":19,"lookalike":26358,"other_mapped":30}
+          top false sources: thumb_index2 8820, take_picture 6336, thumb_index 4924, mute 4617, point 1061
+openPalm  tp 4099  fires 14034  precision(all) 0.292  precision(excl look-alikes) 0.759  by: {"distinct":1138,"no_gesture":142,"lookalike":8634,"other_mapped":21}
+          top false sources: hand_heart 2765, holy 2221, timeout 1411, hand_heart2 1268, four 1001
