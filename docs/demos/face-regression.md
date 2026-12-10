@@ -45,7 +45,7 @@ Total 4 m 55 s. Trimmed output:
 $ node demo/face-dump.mjs --clips demo/face-clips.json --out-dir /tmp/k90/dumps
 hadjikhani2017-anger: 203 frames detected of 250 (0 unreadable), 89.4 s
   replay == app on 203/203 frames
-  hosts: 127.0.0.1, cdn.jsdelivr.net, fonts.googleapis.com, fonts.gstatic.com, storage.googleapis.com; POSTs: 0; console errors: 0
+  hosts: 127.0.0.1 (older run listed the CDN hosts; now vendored, #99); POSTs: 0; console errors: 0
   ok   -2..0s want stare: 100% of 35 frames        ok   5..6.9s want stare: 100% of 26 frames
 hadjikhani2017-fear: 264 frames detected of 282, 99.3 s;  replay == app on 264/264
   shown: -1.73s stare -> 2.93s close-stare

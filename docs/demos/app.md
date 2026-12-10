@@ -26,7 +26,7 @@ python3 -m http.server 8000      # from a clean checkout; then open http://local
 npm test                         # 67 tests, ~5 s, no network, no camera
 ```
 The camera needs `localhost` or HTTPS. For a phone use the deployed page (<https://bvmrs.github.io/kitty-pose/>) or
-any HTTPS tunnel. First load downloads ~21 MB (library, wasm, models, fonts); later visits are cached. Needs any
+any HTTPS tunnel. First load downloads ~28 MB (library, both wasm variants, models, fonts), all from the app's own origin; later visits are cached. Needs any
 modern browser with a camera; on a phone-sized viewport it matches the target use. Settings → "show detection
 scores" shows the live scores for tuning thresholds.
 
