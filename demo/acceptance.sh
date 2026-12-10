@@ -29,8 +29,7 @@ fi
 d3="node demo/eval-hagrid.js --check exits non-zero below the agreed thresholds (and 0 at the baseline)"
 if ! node demo/eval-hagrid.js --check > "$OUT/check.log" 2>&1; then
   # a real --check fails only on numbers; an unknown option is a missing feature
-  if grep -q "unknown option" "$OUT/check.log"; then fail 3 "$d3" "--check not implemented"
-  elif grep -q "thresholds not agreed" "$OUT/check.log"; then fail 3 "$d3" "thresholds not agreed (charter question 1)"
+  if grep -q "unknown option" "$OUT/check.log"; then fail 3 "$d3" "--check not implemented; thresholds not agreed (charter question 1)"
   else fail 3 "$d3" "below thresholds: $(tail1 "$OUT/check.log")"; fi
 else pass 3 "$d3"; fi
 
