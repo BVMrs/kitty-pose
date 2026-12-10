@@ -34,9 +34,14 @@ if ! node demo/eval-hagrid.js --check > "$OUT/check.log" 2>&1; then
 else pass 3 "$d3"; fi
 
 d4="npm test passes and assets/ and app.js are unchanged against master"
+# A CI checkout is detached and may have no master ref: fetch it (shallow) into FETCH_HEAD. assets/ is also pinned to the
+# tree of the owner's photos, so the check is not vacuous when HEAD is master itself.
+ASSETS_TREE=1c6fdac2259c918bf66c5e3f1dbe839144d80308
 base=""; for b in origin/master master; do git rev-parse -q --verify "$b" > /dev/null && { base=$b; break; }; done
+if [ -z "$base" ] && git fetch -q --depth=1 origin master > /dev/null 2>&1; then base=FETCH_HEAD; fi
 if ! npm test > "$OUT/npm.log" 2>&1; then fail 4 "$d4" "npm test failed: $(tail1 "$OUT/npm.log")"
-elif [ -z "$base" ]; then fail 4 "$d4" "no master ref to diff against"
+elif [ -z "$base" ]; then fail 4 "$d4" "no master ref and 'git fetch origin master' failed"
+elif [ "$(git rev-parse HEAD:assets)" != "$ASSETS_TREE" ]; then fail 4 "$d4" "assets/ differs from the owner's photos (tree $ASSETS_TREE)"
 elif [ -n "$(git diff --stat "$base" -- assets/ app.js)" ]; then fail 4 "$d4" "assets/ or app.js differ from $base"
 else pass 4 "$d4"; fi
 

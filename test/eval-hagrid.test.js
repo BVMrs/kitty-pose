@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
-  ALL_CLASSES, AMBIGUOUS, GESTURES, MAPPED, NONE, NO_GESTURE, countFile, evaluateDir, formatReport, groupOf, main, score,
+  ALL_CLASSES, AMBIGUOUS, GESTURES, MAPPED, NONE, NO_GESTURE, checkThresholds, countFile, evaluateDir, formatReport, groupOf, main, predict, score,
 } from "../demo/eval-hagrid.js";
 
 // Synthetic hand as HaGRIDv2 stores it: 21 [x, y] pairs, fingers up (same shape as test/memes.test.js).
@@ -106,19 +106,25 @@ test("main exits 1 with a hint when the data is not fetched", () => {
   } finally { console.error = err; }
 });
 
-import { readFileSync } from "node:fs";
-import { checkThresholds } from "../demo/eval-hagrid.js";
+test("predict passes the image aspect to handFeatures", () => {
+  // a thumb that sticks out sideways: its length is measured with x scaled by the aspect, so a narrow (portrait)
+  // image reads it as a fist where a square assumption reads a thumbs up
+  const h = hand([0, 0, 0, 0, 0]).map(([x, y]) => ({ x, y }));
+  h[4] = { x: h[4].x - 0.08, y: h[4].y - 0.05 };
+  assert.equal(predict(h, 1), "thumbsUp");
+  assert.equal(predict(h, 0.5), "fist");
+});
 
 test("checkThresholds: passes at the baseline, fails on a recall drop or a false-trigger rise", () => {
   const t = JSON.parse(readFileSync(new URL("../demo/thresholds.json", import.meta.url), "utf8"));
   assert.equal(t.decided, true);
   const conf = (likeHit, ngFire) => ({
-    like: { thumbsUp: likeHit, none: 100 - likeHit }, call: { shaka: 54, none: 46 }, fist: { fist: 95, none: 5 },
-    one: { pointing: 99, none: 1 }, palm: { openPalm: 90, none: 10 }, stop: { openPalm: 10, none: 90 },
-    peace: { none: 95, fist: 5 }, no_gesture: { none: 100 - ngFire, fist: ngFire },
+    like: { thumbsUp: likeHit, none: 100 - likeHit }, call: { shaka: 65, none: 35 }, fist: { fist: 96, none: 4 },
+    one: { pointing: 99, none: 1 }, palm: { openPalm: 79, none: 21 }, stop: { openPalm: 4, none: 96 },
+    peace: { none: 98, fist: 2 }, no_gesture: { none: 100 - ngFire, fist: ngFire },
   });
   const run = (c) => checkThresholds({ conf: c, ...score(c) }, t);
-  assert.deepEqual(run(conf(85, 57)), []);
-  assert.ok(run(conf(80, 57))[0].startsWith("recall thumbsUp"));
-  assert.ok(run(conf(85, 60))[0].startsWith("false trigger noGesture"));
+  assert.deepEqual(run(conf(96, 53)), []);
+  assert.ok(run(conf(90, 53))[0].startsWith("recall thumbsUp"));
+  assert.ok(run(conf(96, 60))[0].startsWith("false trigger noGesture"));
 });

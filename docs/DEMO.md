@@ -1,4 +1,4 @@
-Status: partial — the app runs in the browser; the M1 HaGRID gesture eval and the M2 face-clip dump run (no `--check` thresholds yet; all 3 labelled clips pass); offline after one visit (asks for persistent storage; Safari on an iPhone not checked yet); the shared meme keeps what the live view shows (both checked in headless Chromium).
+Status: partial — the app runs in the browser; the M1 HaGRID gesture eval and the M2 face-clip dump run (`--check` gates regressions against ratchet floors, the owner's accuracy bar is not set yet; no tuned rules yet; all 3 labelled clips pass); offline after one visit (asks for persistent storage; Safari on an iPhone not checked yet); the shared meme keeps what the live view shows (both checked in headless Chromium).
 
 In-depth pages for every demo (concepts, exact commands, sample results, limits): [demos/README.md](demos/README.md).
 
@@ -16,7 +16,7 @@ node demo/snap-check.mjs          # headless Chromium: the snap keeps the live v
 `bash demo/acceptance.sh` (about 15 s with a warm cache; the HaGRID annotations are cached in `$AGENT_DATA/kitty-pose/`,
 default `~/.cache/agent-data/`) runs every M1 acceptance criterion of `docs/CHARTER.md` section 4 and prints one line
 each: `PASS AC-n <description>` or `FAIL AC-n <description> (<why>)`. It always runs all five and exits 0 only when all
-pass. AC-3 (`--check` thresholds) fails until the owner agrees the accuracy bar (charter question 1); it is never faked.
+pass. AC-3 runs `node demo/eval-hagrid.js --check` against `demo/thresholds.json`: today these are ratchet floors at the measured baseline (a regression fails), not the owner's accuracy bar (charter question 1, #97); never loosen them.
 
 ## The app
 Serve the folder, open it on a phone-sized viewport (or a 2024 iPhone over HTTPS), allow the camera, and make a pose:
@@ -38,7 +38,7 @@ Measured 2026-11-22: 105,072,185 bytes fetched in 14.6 s, 34 files, 594 MB on di
 Options: `--dest DIR`, `--url URL`, `--expect SHA256`, `--no-verify` (to compute a new pin).
 
 ## M1 gesture eval
-`node demo/eval-hagrid.js [--dir DIR] [--json]` runs `handFeatures()` from `memes.js`, unchanged, on every HaGRIDv2
+`node demo/eval-hagrid.js [--dir DIR] [--json] [--aspect W/H] [--check]` runs `handFeatures()` from `memes.js`, unchanged, on every HaGRIDv2
 test hand that has 21 landmarks. The prediction is the first of thumbsUp, shaka, fist, pointing, openPalm that fires,
 else none. Each of the 34 HaGRID classes is in exactly one group:
 
@@ -54,7 +54,7 @@ else none. Each of the 34 HaGRID classes is in exactly one group:
   pinky). stop_inverted (4.9 %) stays a look-alike: it is "stop" turned over and openPalm fires on it legitimately.
 - **no_gesture**: its own line. It is what the app sees between poses, but the test split has only 607 such hands.
 
-Measured 2026-11-22 (24,772 hands skipped for lack of landmarks; 11.7 s):
+Measured 2026-11-22 at the wrong geometry: every hand was scored as if the image were square (`--aspect 1`, 24,772 hands skipped for lack of landmarks; 11.7 s). The default is now aspect 0.75 (see [demos/hagrid-eval.md](demos/hagrid-eval.md) for the current numbers):
 
 | gesture | class | n | recall | precision |
 |---|---|---|---|---|

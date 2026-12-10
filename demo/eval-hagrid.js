@@ -23,7 +23,7 @@
 // Prediction for one hand: the first of GESTURES that handFeatures([hand], null) fires, else "none".
 // Hands without 21 landmarks (MediaPipe failed on them) are skipped and counted.
 //
-// Usage: node demo/eval-hagrid.js [--dir DIR] [--json] [--check [FILE]]
+// Usage: node demo/eval-hagrid.js [--dir DIR] [--json] [--aspect W/H] [--check [FILE]]
 //   --check exits 1 when a per-class recall falls more than 0.01 below, or a false-trigger rate rises more than
 //   0.005 above, the stored baseline in demo/thresholds.json (owner decision, issue #97).
 //   DIR defaults to <fetch-hagrid dest>/annotations/test ($HAGRID_DIR or ~/.cache/agent-data/kitty-pose/hagrid-v2).
@@ -66,21 +66,26 @@ export function groupOf(cls) {
   return null;
 }
 
-export function predict(hand) {
-  const f = handFeatures([hand], null);
+// Landmarks are normalised per axis to the source image, so x must be scaled by the image's width / height for
+// distances to be meaningful (#94). The annotations carry no image size; DEFAULT_ASPECT is the dominant source shape
+// (72 % of the test images are 3:4 portrait, lab note 2026-11-24-image-aspect-recall). Pass `--aspect 1` for the
+// old, square-assumed numbers.
+export const DEFAULT_ASPECT = 0.75;
+export function predict(hand, aspect = DEFAULT_ASPECT) {
+  const f = handFeatures([hand], null, aspect);
   return GESTURES.find((g) => f[g]) || "none";
 }
 
 // Confusion counts {class: {prediction: n}} from one parsed annotation file (HaGRIDv2 format:
 // {id: {labels: [...], hand_landmarks: [[[x, y] x21] | [], ...]}}). Only boxes labelled with the file's class count.
-export function countFile(cls, json, conf = {}, skip = { noLandmarks: 0 }) {
+export function countFile(cls, json, conf = {}, skip = { noLandmarks: 0 }, aspect = DEFAULT_ASPECT) {
   for (const id in json) {
     const e = json[id], L = e.hand_landmarks || [];
     (e.labels || []).forEach((lab, i) => {
       if (lab !== cls) return;
       const h = L[i];
       if (!Array.isArray(h) || h.length !== 21) { skip.noLandmarks++; return; }
-      const p = predict(h.map(([x, y]) => ({ x, y })));
+      const p = predict(h.map(([x, y]) => ({ x, y })), aspect);
       const row = (conf[cls] ||= {});
       row[p] = (row[p] || 0) + 1;
     });
@@ -111,8 +116,12 @@ export function score(conf) {
   };
   const perClass = (classes) => Object.fromEntries(classes.sort().map((c) => [c, { ...rate([c]), counts: conf[c] }]));
   const none = of("none"), amb = of("ambiguous"), ng = of("no_gesture");
+  // Per HaGRID class (palm and stop are not pooled): recall of the mapped gesture.
+  const mapped = Object.fromEntries(Object.keys(MAPPED).filter((c) => conf[c]).map((c) =>
+    [c, { gesture: MAPPED[c], n: sum(conf[c]), recall: ratio(conf[c][MAPPED[c]] || 0, sum(conf[c])), counts: conf[c] }]));
   return {
     gestures,
+    mapped,
     falseTrigger: { ...rate(none), classes: none.sort() },          // the headline number
     noGesture: rate(ng),
     noneWithNoGesture: rate([...none, ...ng]),                        // the lab note's 5.5 % used the old split (see header)
@@ -122,12 +131,12 @@ export function score(conf) {
   };
 }
 
-export function evaluateDir(dir) {
+export function evaluateDir(dir, aspect = DEFAULT_ASPECT) {
   const conf = {}, skip = { noLandmarks: 0 };
   const files = readdirSync(dir).filter((f) => f.endsWith(".json")).sort();
-  for (const fn of files) countFile(fn.slice(0, -5), JSON.parse(readFileSync(join(dir, fn), "utf8")), conf, skip);
+  for (const fn of files) countFile(fn.slice(0, -5), JSON.parse(readFileSync(join(dir, fn), "utf8")), conf, skip, aspect);
   const missing = ALL_CLASSES.filter((c) => !files.includes(`${c}.json`));
-  return { dir, files: files.length, missing, skipped: skip.noLandmarks, conf, ...score(conf) };
+  return { dir, aspect, files: files.length, missing, skipped: skip.noLandmarks, conf, ...score(conf) };
 }
 
 const pct = (x) => (Number.isNaN(x) ? "  n/a" : `${(100 * x).toFixed(1).padStart(5)} %`);
@@ -138,6 +147,10 @@ export function formatReport(r) {
   out.push(`HaGRIDv2 test split: ${r.dir}`);
   out.push(`${r.files} class files, ${r.skipped} hands skipped (no 21 landmarks)` +
     (r.missing.length ? `, MISSING: ${r.missing.join(", ")}` : ""));
+  out.push(`image aspect (width/height) assumed for every hand: ${r.aspect}`);
+  out.push("", "Recall per HaGRID class (palm and stop are separate)");
+  out.push("class  gesture        n      recall");
+  for (const [c, m] of Object.entries(r.mapped)) out.push(`${c.padEnd(6)} ${m.gesture.padEnd(10)} ${String(m.n).padStart(6)}   ${f3(m.recall)}`);
   out.push("", "Mapped gestures (precision counts fires on every other class, look-alikes included)");
   out.push("gesture    HaGRID class     n      recall  precision");
   for (const [g, s] of Object.entries(r.gestures)) {
@@ -160,7 +173,7 @@ export function formatReport(r) {
   return out.join("\n");
 }
 
-const THRESHOLDS = fileURLToPath(new URL("./thresholds.json", import.meta.url));
+export const THRESHOLDS = fileURLToPath(new URL("./thresholds.json", import.meta.url));
 
 // Compare a result with the stored baseline; returns the list of failure messages (empty = pass).
 export function checkThresholds(r, t) {
@@ -180,15 +193,17 @@ export function checkThresholds(r, t) {
 }
 
 export function main(argv) {
-  let dir = join(defaultDest(), "annotations", "test"), json = false, check = null;
+  let dir = join(defaultDest(), "annotations", "test"), json = false, check = null, aspect = DEFAULT_ASPECT;
+  const usage = "usage: node demo/eval-hagrid.js [--dir DIR] [--json] [--aspect W/H] [--check [FILE]]";
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--dir") dir = argv[++i];
     else if (argv[i] === "--json") json = true;
     else if (argv[i] === "--check") check = argv[i + 1] && !argv[i + 1].startsWith("--") ? argv[++i] : THRESHOLDS;
-    else { console.error(`unknown option ${argv[i]}\nusage: node demo/eval-hagrid.js [--dir DIR] [--json] [--check [FILE]]`); return 2; }
+    else if (argv[i] === "--aspect") { aspect = Number(argv[++i]); if (!(aspect > 0)) { console.error(usage); return 2; } }
+    else { console.error(`unknown option ${argv[i]}\n${usage}`); return 2; }
   }
   if (!existsSync(dir)) { console.error(`no HaGRID annotations in ${dir}; run: node demo/fetch-hagrid.mjs`); return 1; }
-  const r = evaluateDir(dir);
+  const r = evaluateDir(dir, aspect);
   if (json) { const { conf, ...rest } = r; console.log(JSON.stringify({ ...rest, confusion: conf }, null, 1)); }
   else console.log(formatReport(r));
   if (check) {
