@@ -1,0 +1,6 @@
+thumbsUp  pooled 0.977 users(n>=5) 312  recall<0.5: 0 (0.0%, iid-expect 0.0%)  never: 0 (0.0%)  always: 85.6%
+shaka     pooled 0.631 users(n>=5) 250  recall<0.5: 79 (31.6%, iid-expect 16.4%)  never: 17 (6.8%)  always: 23.2%
+fist      pooled 0.963 users(n>=5) 329  recall<0.5: 3 (0.9%, iid-expect 0.0%)  never: 0 (0.0%)  always: 79.9%
+pointing  pooled 0.990 users(n>=5) 322  recall<0.5: 0 (0.0%, iid-expect 0.0%)  never: 0 (0.0%)  always: 92.9%
+openPalm:palm pooled 0.946 users(n>=5) 332  recall<0.5: 4 (1.2%, iid-expect 0.0%)  never: 0 (0.0%)  always: 75.6%
+openPalm:stop pooled 0.033 users(n>=5) 338  recall<0.5: 337 (99.7%, iid-expect 100.0%)  never: 274 (81.1%)  always: 0.0%
