@@ -1,0 +1,44 @@
+A. head held at peak yaw for 2 s (turn at 90 deg/s). cell = fraction of the hold in which 'lookaway' is shown; p = nose protrusion cm
+
+p=5   lost above T=35   45   55   65   75   200
+peak 30       0.00    0.00    0.00    0.00    0.00    0.00
+peak 40       0.00    0.92    0.92    0.92    0.92    0.92
+peak 50       0.00    0.00    0.97    0.97    0.97    0.97
+peak 60       0.00    0.00    0.00    1.00    1.00    1.00
+peak 70       0.00    0.00    0.00    0.32    1.00    1.00
+peak 80       0.00    0.00    0.00    0.25    0.32    1.00
+
+p=7   lost above T=35   45   55   65   75   200
+peak 30       0.90    0.90    0.90    0.90    0.90    0.90
+peak 40       0.00    0.95    0.95    0.95    0.95    0.95
+peak 50       0.00    0.00    1.00    1.00    1.00    1.00
+peak 60       0.00    0.00    0.32    1.00    1.00    1.00
+peak 70       0.00    0.00    0.27    0.32    1.00    1.00
+peak 80       0.00    0.00    0.20    0.25    0.32    1.00
+
+p=9   lost above T=35   45   55   65   75   200
+peak 30       0.93    0.93    0.93    0.93    0.93    0.93
+peak 40       0.00    0.98    0.98    0.98    0.98    0.98
+peak 50       0.00    0.32    1.00    1.00    1.00    1.00
+peak 60       0.00    0.27    0.32    1.00    1.00    1.00
+peak 70       0.00    0.20    0.27    0.32    1.00    1.00
+peak 80       0.00    0.15    0.20    0.25    0.32    1.00
+
+B. total seconds 'lookaway' is shown over the whole turn-hold-return (p=7, peak 70, hold 2 s) by T
+T=35: 0.00 s, switches 0
+T=45: 0.63 s, switches 2
+T=55: 1.53 s, switches 4
+T=65: 1.73 s, switches 4
+T=75: 3.40 s, switches 2
+T=200: 3.40 s, switches 2
+
+B2. same with the proposed carry of the last |yaw|>0.5 for 1500 ms after the face is lost (p=7, peak 70, hold 2 s)
+T=35: 2.00 s, switches 2; hold fraction 0.88
+T=45: 2.73 s, switches 4; hold fraction 0.93
+T=55: 3.00 s, switches 4; hold fraction 1.00
+T=65: 3.40 s, switches 2; hold fraction 1.00
+T=75: 3.40 s, switches 2; hold fraction 1.00
+T=200: 3.40 s, switches 2; hold fraction 1.00
+   carry 1500 ms with a 4 s hold lost at T=55: 0.50 of hold (carry expires; permanent loss needs a longer or unbounded carry while lost)
+
+C. score at yaw features when face lost: lookaway/side-eye/huh all read yaw=0, roll=0 -> {"face":false,"jawOpen":0,"eyeWide":0,"blink":0,"squint":0,"smile":0,"frown":0,"browInnerUp":0,"browOuterUp":0,"browUp":
