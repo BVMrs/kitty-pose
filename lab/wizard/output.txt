@@ -1,0 +1,5 @@
+palm: n=3974 single-hand openPalm 0.946
+stop: n=3953 single-hand openPalm 0.033
+palm+palm: twoPalms 89.7%  one palm only 10.1%  neither 0.3%
+stop+stop: twoPalms 0.1%  one palm only 6.2%  neither 93.7%
+palm+stop: twoPalms 2.9%  one palm only 92.0%  neither 5.2%
