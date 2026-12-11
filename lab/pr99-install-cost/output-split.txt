@@ -1,0 +1,28 @@
+{
+ "master": {
+  "firstInstallMB": "13.7",
+  "firstInstallRequests": 32,
+  "storedAfterInstallMB": "13.7",
+  "updateInstallMB": "0.1",
+  "peakStoredDuringUpdateMB": "27.5",
+  "storedAfterActivateMB": "13.7",
+  "flakyHandModel": {
+   "installRejects": false,
+   "wastedMB": "9.8",
+   "cachedAnything": true
+  }
+ },
+ "pr99": {
+  "firstInstallMB": "17.6",
+  "firstInstallRequests": 35,
+  "storedAfterInstallMB": "17.6",
+  "updateInstallMB": "0.1",
+  "peakStoredDuringUpdateMB": "17.7",
+  "storedAfterActivateMB": "17.6",
+  "flakyHandModel": {
+   "installRejects": true,
+   "wastedMB": "13.6",
+   "cachedAnything": true
+  }
+ }
+}
