@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { homedir } from "node:os";
-import { handFeatures } from "../../memes.js";
+const { handFeatures } = await import(process.env.PATCH ? "./memes-shaka2.js" : "../../memes.js");
 const dir = process.argv[2] || join(process.env.HAGRID_DIR || join(homedir(), ".cache/agent-data/kitty-pose/hagrid-v2"), "annotations", "test");
 const sdir = new URL("../exact-aspect-slices/sizes/", import.meta.url).pathname;
 const MAP = { like: "thumbsUp", call: "shaka", fist: "fist", one: "pointing", palm: "openPalm", stop: "openPalm" };
