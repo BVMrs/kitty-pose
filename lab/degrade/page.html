@@ -1,0 +1,39 @@
+<!doctype html><meta charset="utf-8"><title>degrade</title>
+<script type="module">
+import { HandLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+import { handFeatures } from "./memes.js";
+const MP = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
+const MODEL = "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
+const GEST = ["thumbsUp", "shaka", "fist", "pointing", "openPalm"];
+const buf = new Uint8Array(await (await fetch(MODEL)).arrayBuffer());
+const fs = await FilesetResolver.forVisionTasks(MP);
+const hand = await HandLandmarker.createFromOptions(fs, { baseOptions: { modelAssetBuffer: buf, delegate: "CPU" }, runningMode: "IMAGE", numHands: 2 });
+const list = await (await fetch("./list.json")).json();
+// condition: long side L (null=native), brightness b, blur px, noise sigma (0-255)
+const CONDS = [
+  { name: "native", L: null }, { name: "L256", L: 256 }, { name: "L160", L: 160 }, { name: "L96", L: 96 },
+  { name: "dim0.5", L: null, b: 0.5 }, { name: "dim0.25", L: null, b: 0.25 },
+  { name: "blur2", L: null, blur: 2 }, { name: "noise25", L: null, noise: 25 },
+];
+let seed = 12345; const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(2 * Math.PI * rnd());
+const rows = [];
+for (const [cls, file] of list) {
+  const img = new Image(); img.src = `./img/${cls}/${file}`; await img.decode();
+  const aspect = img.naturalWidth / img.naturalHeight;
+  for (const c of CONDS) {
+    const k = c.L ? c.L / Math.max(img.naturalWidth, img.naturalHeight) : 1;
+    const w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
+    const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+    const cx = cv.getContext("2d", { willReadFrequently: true });
+    cx.filter = `${c.b ? `brightness(${c.b})` : ""} ${c.blur ? `blur(${c.blur}px)` : ""}`.trim() || "none";
+    cx.imageSmoothingQuality = "high"; cx.drawImage(img, 0, 0, w, h); cx.filter = "none";
+    if (c.noise) { const d = cx.getImageData(0, 0, w, h); for (let i = 0; i < d.data.length; i += 4) { const n = gauss() * c.noise; for (let j = 0; j < 3; j++) d.data[i + j] = Math.max(0, Math.min(255, d.data[i + j] + n)); } cx.putImageData(d, 0, 0); }
+    const hands = hand.detect(cv).landmarks || [];
+    const f = handFeatures(hands, null, aspect);
+    rows.push({ cls, file, cond: c.name, n: hands.length, g: GEST.find((g) => f[g]) || "none" });
+  }
+}
+await fetch("./result", { method: "POST", body: JSON.stringify(rows) });
+document.title = "done";
+</script>
