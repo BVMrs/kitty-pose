@@ -1,0 +1,6 @@
+   0 thumbsUp 98%, fist 2%, pointing 0%, none 0%, shaka 0%, openPalm 0%
+  45 thumbsUp 58%, fist 41%, pointing 0%, none 0%, shaka 0%, openPalm 0%
+  60 fist 55%, thumbsUp 45%, pointing 0%, none 0%, shaka 0%, openPalm 0%
+  90 fist 94%, thumbsUp 6%, pointing 0%, none 0%, shaka 0%, openPalm 0%
+ 135 fist 99%, pointing 0%, none 0%, shaka 0%, openPalm 0%
+ 180 fist 99%, pointing 0%, none 0%, shaka 0%, openPalm 0%
