@@ -1,0 +1,23 @@
+images 165, detections 491, per image median 3 of 16 frames; video 384x528
+errors 0, hosts 127.0.0.1:39533,cdn.jsdelivr.net,fonts.googleapis.com,fonts.gstatic.com,storage.googleapis.com, POSTs 0
+
+class | n | hand seen | face seen | expected meme shown at end | final meme distribution
+like | 8 | 5/8 | 5/8 | 1/8 | stare 4, fistbump 2, stop 1, thumbs 1
+four | 10 | 9/10 | 4/10 | - | stare 8, stop 2
+three | 12 | 11/12 | 6/12 | - | stare 9, fistbump 1, point 1, stop 1
+fist | 8 | 6/8 | 6/8 | 6/8 | fistbump 6, stare 1, thumbs 1
+rock | 10 | 7/10 | 4/10 | - | stare 6, stop 2, fistbump 1, thumbs 1
+peace | 10 | 9/10 | 4/10 | - | stare 4, point 2, shaka 2, fistbump 1, smug 1
+one | 11 | 10/11 | 6/11 | 9/11 | point 9, stop 1, shaka 1
+call | 10 | 9/10 | 6/10 | 4/10 | shaka 4, stop 2, fistbump 2, smug 1, stare 1
+palm | 10 | 8/10 | 4/10 | 5/10 | stop 5, stare 3, thumbs 1, fistbump 1
+ok | 10 | 8/10 | 4/10 | - | stare 5, stop 3, fistbump 1, point 1
+stop | 11 | 7/11 | 4/11 | 1/11 | stare 8, stop 1, point 1, fistbump 1
+
+images with <3 detections: 55
+mapped classes: shown 26/58; of images where the model saw a hand: 25/45
+wrong although the hand was seen: {"like->fistbump":2,"like->stop":1,"call->stop":2,"one->stop":1,"stop->stare":5,"one->shaka":1,"call->smug":1,"palm->stare":1,"call->fistbump":1,"palm->thumbs":1,"call->stare":1,"like->stare":1,"palm->fistbump":1,"stop->fistbump":1}
+unmapped classes (should not show a hand meme): 19/52 show a hand meme; face meme 1
+mapped images where hand was seen but another meme won: like/006.jpg:fistbump like/010.jpg:stop call/006.jpg:stop one/005.jpg:stop one/001.jpg:shaka call/013.jpg:smug call/001.jpg:fistbump palm/002.jpg:thumbs call/005.jpg:stop like/008.jpg:fistbump palm/009.jpg:fistbump stop/003.jpg:fistbump
+
+first-half vs second-half flips (images whose meme changed within the last half): 5
