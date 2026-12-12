@@ -1,0 +1,40 @@
+
+conf 0.5: hand found   89 % of 660 hand images; negatives (cat photos) with a "hand" 1/16; 55 s
+  like  -> thumbsUp found   90 %  recall(all)   75 %
+  call  -> shaka    found   88 %  recall(all)   55 %
+  fist  -> fist     found   88 %  recall(all)   87 %
+  one   -> pointing found   92 %  recall(all)   80 %
+  palm  -> openPalm found   90 %  recall(all)   77 %
+  stop  -> openPalm found   88 %  recall(all)   13 %
+  distinct classes (should be none): fire   13 % of 300
+  images with 2 hands reported: 93
+
+conf 0.3: hand found   91 % of 660 hand images; negatives (cat photos) with a "hand" 2/16; 76 s
+  like  -> thumbsUp found   93 %  recall(all)   80 %
+  call  -> shaka    found   93 %  recall(all)   52 %
+  fist  -> fist     found   93 %  recall(all)   88 %
+  one   -> pointing found   92 %  recall(all)   80 %
+  palm  -> openPalm found   90 %  recall(all)   75 %
+  stop  -> openPalm found   90 %  recall(all)   13 %
+  distinct classes (should be none): fire   14 % of 300
+  images with 2 hands reported: 104
+
+conf 0.15: hand found   93 % of 660 hand images; negatives (cat photos) with a "hand" 3/16; 100 s
+  like  -> thumbsUp found   93 %  recall(all)   78 %
+  call  -> shaka    found   95 %  recall(all)   50 %
+  fist  -> fist     found   93 %  recall(all)   90 %
+  one   -> pointing found   92 %  recall(all)   82 %
+  palm  -> openPalm found   90 %  recall(all)   75 %
+  stop  -> openPalm found   93 %  recall(all)   15 %
+  distinct classes (should be none): fire   15 % of 300
+  images with 2 hands reported: 120
+
+conf 0.05: hand found   94 % of 660 hand images; negatives (cat photos) with a "hand" 6/16; 112 s
+  like  -> thumbsUp found   93 %  recall(all)   78 %
+  call  -> shaka    found   98 %  recall(all)   55 %
+  fist  -> fist     found   97 %  recall(all)   95 %
+  one   -> pointing found   92 %  recall(all)   83 %
+  palm  -> openPalm found   90 %  recall(all)   75 %
+  stop  -> openPalm found   95 %  recall(all)   15 %
+  distinct classes (should be none): fire   19 % of 300
+  images with 2 hands reported: 163
