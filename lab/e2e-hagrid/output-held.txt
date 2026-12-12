@@ -1,0 +1,23 @@
+images 110, detections 1556, per image median 12 of 90 frames; video 384x528
+errors 0, hosts 127.0.0.1:44389,cdn.jsdelivr.net,fonts.googleapis.com,fonts.gstatic.com,storage.googleapis.com, POSTs 0
+
+class | n | hand seen | face seen | expected meme shown at end | final meme distribution
+one | 10 | 10/10 | 3/10 | 9/10 | point 9, stop 1
+three | 10 | 9/10 | 7/10 | - | stare 8, stop 2
+peace | 10 | 9/10 | 2/10 | - | stare 9, fistbump 1
+stop | 10 | 9/10 | 6/10 | 0/10 | stare 10
+call | 10 | 9/10 | 6/10 | 7/10 | shaka 7, stare 2, point 1
+palm | 10 | 10/10 | 4/10 | 7/10 | stop 7, wizard 2, fistbump 1
+four | 10 | 7/10 | 2/10 | - | stare 9, stop 1
+fist | 10 | 9/10 | 5/10 | 9/10 | fistbump 9, stare 1
+ok | 10 | 9/10 | 6/10 | - | stare 7, stop 3
+like | 10 | 8/10 | 4/10 | 5/10 | thumbs 5, stare 2, stop 1, point 1, fistbump 1
+rock | 10 | 7/10 | 3/10 | - | stare 10
+
+images with <3 detections: 0
+mapped classes: shown 37/60; of images where the model saw a hand: 37/55
+wrong although the hand was seen: {"stop->stare":9,"palm->wizard":2,"one->stop":1,"call->stare":1,"palm->fistbump":1,"like->stop":1,"like->point":1,"like->fistbump":1,"call->point":1}
+unmapped classes (should not show a hand meme): 7/50 show a hand meme; face meme 0
+mapped images where hand was seen but another meme won: palm/002.jpg:wizard one/002.jpg:stop palm/009.jpg:wizard palm/006.jpg:fistbump like/004.jpg:stop like/005.jpg:point like/009.jpg:fistbump call/008.jpg:point
+
+first-half vs second-half flips (images whose meme changed within the last half): 0
