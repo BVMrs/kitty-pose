@@ -1,0 +1,14 @@
+master
+stall    0 ms at onset+[0,60,120,200,400] -> time to fistbump (ms): 264, 264, 264, 264, 264
+stall  100 ms at onset+[0,60,120,200,400] -> time to fistbump (ms): 331, 265, 265, 331, 264
+stall  250 ms at onset+[0,60,120,200,400] -> time to fistbump (ms): 481, 316, 382, 481, 264
+stall  500 ms at onset+[0,60,120,200,400] -> time to fistbump (ms): 731, 566, 632, 731, 264
+stall 1000 ms at onset+[0,60,120,200,400] -> time to fistbump (ms): 1231, 1066, 1132, 1231, 264
+stall 1900 ms at onset+[0,60,120,200,400] -> time to fistbump (ms): 2131, 1966, 2032, 2131, 264
+patched
+stall    0 ms at onset+[0,60,120,200,400] -> time to fistbump (ms): 264, 264, 264, 264, 264
+stall  100 ms at onset+[0,60,120,200,400] -> time to fistbump (ms): 331, 265, 265, 331, 264
+stall  250 ms at onset+[0,60,120,200,400] -> time to fistbump (ms): 481, 547, 613, 712, 264
+stall  500 ms at onset+[0,60,120,200,400] -> time to fistbump (ms): 731, 797, 863, 962, 264
+stall 1000 ms at onset+[0,60,120,200,400] -> time to fistbump (ms): 1231, 1297, 1363, 1462, 264
+stall 1900 ms at onset+[0,60,120,200,400] -> time to fistbump (ms): 2131, 2197, 2263, 2362, 264

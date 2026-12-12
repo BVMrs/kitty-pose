@@ -1,0 +1,32 @@
+held ms | stall ms | hand gone after stall | switches (time rel. to stall end -> meme)
+  66   100    none
+  66   250    fistbump@1316 stare@1976
+  66   500    fistbump@1566 stare@2226
+  66  1000    fistbump@2066 stare@2726
+  66  1900    fistbump@2966 stare@3626
+  66  2100    none
+ 100   100    none
+ 100   250    fistbump@1349 stare@2009
+ 100   500    fistbump@1599 stare@2259
+ 100  1000    fistbump@2099 stare@2759
+ 100  1900    fistbump@2999 stare@3659
+ 100  2100    none
+ 150   100    fistbump@1265 stare@1925
+ 150   250    fistbump@1415 stare@2075
+ 150   500    fistbump@1665 stare@2325
+ 150  1000    fistbump@2165 stare@2825
+ 150  1900    fistbump@3065 stare@3725
+ 150  2100    none
+
+random: fist held 60-200 ms (a brush past the camera), stall U(0,1.9s), then gone: 93.4 % of runs flash fistbump
+same, no stall: 0.0 %
+stall 50 ms -> 0.0 % ghost
+stall 100 ms -> 16.9 % ghost
+stall 200 ms -> 100.0 % ghost
+stall 300 ms -> 100.0 % ghost
+stall 500 ms -> 100.0 % ghost
+stall 1000 ms -> 100.0 % ghost
+stall 1500 ms -> 100.0 % ghost
+stall 1900 ms -> 100.0 % ghost
+
+example 100ms fist + 1s stall: [[2099,"fistbump"],[2759,"stare"]]
