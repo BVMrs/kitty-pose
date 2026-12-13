@@ -1,0 +1,43 @@
+<!doctype html><meta charset="utf-8"><title>face-degrade</title>
+<script type="module">
+import { FaceLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+import { faceFeatures, MEMES } from "./memes.js";
+const MP = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
+const MODEL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+const buf = new Uint8Array(await (await fetch(MODEL)).arrayBuffer());
+const fs = await FilesetResolver.forVisionTasks(MP);
+const face = await FaceLandmarker.createFromOptions(fs, { baseOptions: { modelAssetBuffer: buf, delegate: "CPU" }, runningMode: "IMAGE", numFaces: 1, outputFaceBlendshapes: true });
+const list = await (await fetch("./list.json")).json();
+const CONDS = [
+  { name: "native", L: null }, { name: "L256", L: 256 }, { name: "L160", L: 160 }, { name: "L96", L: 96 }, { name: "L64", L: 64 },
+  { name: "dim0.5", b: 0.5 }, { name: "dim0.25", b: 0.25 }, { name: "dim0.1", b: 0.1 },
+  { name: "blur2", blur: 2 }, { name: "blur4", blur: 4 }, { name: "noise10", noise: 10 }, { name: "noise25", noise: 25 },
+];
+let seed = 12345; const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(2 * Math.PI * rnd());
+const seek = (v, t) => new Promise((r) => { v.onseeked = () => r(); v.currentTime = t; });
+const rows = []; const T0 = Date.now(); console.log("ready");
+for (const file of list) {
+  const [, clip, tt] = file.match(/(\w+?)_(0|peak\d)\.png/); const t = tt === "0" ? 0 : 1; // t 0 = neutral first frame, 1 = held peak (last second of clip)
+  const v = new Image(); v.src = `./clips/${file}`; await v.decode(); v.videoWidth = v.naturalWidth; v.videoHeight = v.naturalHeight;
+  {
+    for (const c of CONDS) {
+      const k = c.L ? c.L / Math.max(v.videoWidth, v.videoHeight) : 1;
+      const w = Math.round(v.videoWidth * k), h = Math.round(v.videoHeight * k);
+      const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+      const cx = cv.getContext("2d", { willReadFrequently: true });
+      cx.filter = `${c.b ? `brightness(${c.b})` : ""} ${c.blur ? `blur(${c.blur}px)` : ""}`.trim() || "none";
+      cx.imageSmoothingQuality = "high"; cx.drawImage(v, 0, 0, w, h); cx.filter = "none";
+      if (c.noise) { const d = cx.getImageData(0, 0, w, h); for (let i = 0; i < d.data.length; i += 4) { const n = gauss() * c.noise; for (let j = 0; j < 3; j++) d.data[i + j] = Math.max(0, Math.min(255, d.data[i + j] + n)); } cx.putImageData(d, 0, 0); }
+      const r = face.detect(cv);
+      const bs = Object.fromEntries((r.faceBlendshapes?.[0]?.categories || []).map((x) => [x.categoryName, x.score]));
+      const lm = r.faceLandmarks?.[0];
+      const f = faceFeatures(bs, lm);
+      const sc = Object.fromEntries(MEMES.map((m) => { const s = m.score({ ...f, anyHand: false, pointing: false, fist: false }); return [m.id, +(Number.isFinite(s) ? s : 0).toFixed(3)]; }));
+      rows.push({ clip, t, cond: c.name, w, h, found: !!lm, f: Object.fromEntries(Object.entries(f).map(([a, b]) => [a, typeof b === "number" ? +b.toFixed(3) : b])), sc });
+    }
+  }
+}
+await fetch("./result", { method: "POST", body: JSON.stringify(rows) });
+document.title = "done";
+</script>
