@@ -1,0 +1,33 @@
+<!doctype html><meta charset="utf-8"><title>multi-face</title>
+<script type="module">
+import { FaceLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+import { faceFeatures, MEMES } from "./memes.js";
+const MP = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
+const MODEL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+const buf = new Uint8Array(await (await fetch(MODEL)).arrayBuffer());
+const fs = await FilesetResolver.forVisionTasks(MP);
+const mk = (n) => FaceLandmarker.createFromOptions(fs, { baseOptions: { modelAssetBuffer: buf, delegate: "CPU" }, runningMode: "IMAGE", numFaces: n, outputFaceBlendshapes: true });
+const f1 = await mk(1), f2 = await mk(2);
+const img = {}; for (const n of await (await fetch("./list.json")).json()) { const i = new Image(); i.src = `./clips/${n}`; await i.decode(); img[n.replace(".png", "")] = i; }
+// [user, bystander] : user is who is expected to drive the meme
+const PAIRS = [["anger_0","happy_peak3"],["fear_0","happy_peak3"],["anger_0","fear_peak3"],["happy_peak3","anger_0"],["happy_peak3","fear_0"],["fear_peak3","anger_0"]];
+const LAYOUTS = [{ n: "equal", su: 1, sb: 1 }, { n: "byst.7", su: 1, sb: .7 }, { n: "byst.5", su: 1, sb: .5 }, { n: "byst.3", su: 1, sb: .3 }, { n: "user.7", su: .7, sb: 1 }, { n: "user.5", su: .5, sb: 1 }];
+const top = (sc) => Object.entries(sc).sort((a, b) => b[1] - a[1])[0];
+const alone = {};
+const run = (det, cv) => { const r = det.detect(cv); return (r.faceLandmarks || []).map((lm, i) => { const bs = Object.fromEntries((r.faceBlendshapes?.[i]?.categories || []).map((x) => [x.categoryName, x.score])); const f = faceFeatures(bs, lm);
+  const sc = Object.fromEntries(MEMES.map((m) => { const s = m.score({ ...f, anyHand: false, pointing: false, fist: false }); return [m.id, Number.isFinite(s) ? s : 0]; }));
+  return { cx: lm.reduce((a, p) => a + p.x, 0) / lm.length, win: top(sc)[0], ws: +top(sc)[1].toFixed(2) }; }); };
+for (const k of Object.keys(img)) { const cv = document.createElement("canvas"); cv.width = 640; cv.height = 480; cv.getContext("2d").drawImage(img[k], 0, 0); alone[k] = run(f1, cv)[0]?.win; }
+const rows = [];
+for (const [u, b] of PAIRS) for (const L of LAYOUTS) for (const side of ["userL", "userR"]) {
+  const W = 1280, H = 480, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const cx = cv.getContext("2d"); cx.fillStyle = "#777"; cx.fillRect(0, 0, W, H);
+  const put = (im, s, slot) => { const w = 640 * s, h = 480 * s; cx.drawImage(im, slot * 640 + (640 - w) / 2, (480 - h) / 2 + (s < 1 ? 60 * (1 - s) : 0), w, h); };
+  put(img[u], L.su, side === "userL" ? 0 : 1); put(img[b], L.sb, side === "userL" ? 1 : 0);
+  const userSide = (x) => (side === "userL") === (x < .5);
+  const r1 = run(f1, cv), r2 = run(f2, cv);
+  rows.push({ u, b, L: L.n, side, aloneU: alone[u], aloneB: alone[b], one: r1[0] ? { win: r1[0].win, ws: r1[0].ws, isUser: userSide(r1[0].cx) } : null,
+    two: r2.map((x) => ({ win: x.win, isUser: userSide(x.cx) })) });
+}
+await fetch("./result", { method: "POST", body: JSON.stringify({ alone, rows }) });
+document.title = "done";
+</script>
