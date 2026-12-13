@@ -9,26 +9,21 @@ import fs from "node:fs";
 const SRC = fs.readFileSync(new URL("../sw.js", import.meta.url), "utf8");
 const V = SRC.match(/const V = "([^"]+)"/)[1];
 const ORIGIN = "https://app.test";
-const MP = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
 const APP = fs.readFileSync(new URL("../app.js", import.meta.url), "utf8");
-const INDEX = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
-const MODELS = [...APP.matchAll(/"(https:\/\/storage\.googleapis\.com\/[^"]+\.task)"/g)].map((m) => m[1]);
-const FONT_CSS = INDEX.match(/href="(https:\/\/fonts\.googleapis\.com\/css2[^"]+)"/)[1].replaceAll("&amp;", "&");
-const LATIN = "https://fonts.gstatic.com/s/anton/v1/latin.woff2", CYRILLIC = "https://fonts.gstatic.com/s/anton/v1/cyrillic.woff2";
-const CSS_BODY = `/* cyrillic */\n@font-face { src: url(${CYRILLIC}) format('woff2'); unicode-range: U+0301, U+0400-045F; }\n` +
-  `/* latin */\n@font-face { src: url(${LATIN}) format('woff2'); unicode-range: U+0000-00FF, U+0131; }\n`;
-const SIMD = [MP + "/wasm/vision_wasm_internal.js", MP + "/wasm/vision_wasm_internal.wasm"];
-const NOSIMD = [MP + "/wasm/vision_wasm_nosimd_internal.js", MP + "/wasm/vision_wasm_nosimd_internal.wasm"];
-const HEAVY = [MP + "/vision_bundle.mjs", ...SIMD, ...MODELS];
+const CSS = fs.readFileSync(new URL("../style.css", import.meta.url), "utf8");
+const VDIR = "vendor/";
+const VENDOR_FILES = ["vision_bundle.mjs", "wasm/vision_wasm_internal.js", "wasm/vision_wasm_internal.wasm", "wasm/vision_wasm_nosimd_internal.js",
+  "wasm/vision_wasm_nosimd_internal.wasm", "models/face_landmarker.task", "models/hand_landmarker.task", "fonts/anton-latin.woff2",
+  "fonts/inter-latin.woff2"].map((f) => VDIR + f);
+const VENDOR = VENDOR_FILES.map((f) => ORIGIN + "/" + f);
 
-// One page load: shell, every meme photo (app.js preloads them), MediaPipe bundle + wasm + models, fonts.
+// One page load: shell, every meme photo (app.js preloads them), and the vendored MediaPipe files and fonts.
 const PAGE = [["/", "navigate"], ...["/style.css", "/app.js", "/memes.js", "/cats.js", "/crop.js", "/manifest.webmanifest", "/icon.svg",
   ...fs.readdirSync(new URL("../assets", import.meta.url)).map((f) => "/assets/" + f)].map((p) => [p, "same-origin"])]
   .map(([p, m]) => [ORIGIN + p, m])
-  .concat([[MP + "/vision_bundle.mjs", "cors"], [SIMD[0], "no-cors"], [SIMD[1], "cors"], ...MODELS.map((u) => [u, "cors"]),
-    [FONT_CSS, "no-cors"], [LATIN, "cors"]]);
+  .concat(VENDOR.map((u) => [u, "cors"]));
 
-function makeEnv({ wasm = WebAssembly, timeScale = 0.01 } = {}) {   // wasm: "none" = no WebAssembly at all
+function makeEnv({ timeScale = 0.01 } = {}) {
   const net = { online: true, status: {}, stall: false, log: [] };
   const store = new Map();
   const key = (r) => new URL(typeof r === "string" ? r : r.url, ORIGIN + "/").href;
@@ -61,16 +56,12 @@ function makeEnv({ wasm = WebAssembly, timeScale = 0.01 } = {}) {   // wasm: "no
     if (!net.online) throw new TypeError("offline");
     if (net.stall) return new Promise(() => {});
     const status = net.status[url] ?? 200;
-    const type = new URL(url).origin === ORIGIN ? "basic" : "cors";
-    const res = { url, status, ok: status >= 200 && status < 300, type, from: "net",
-      clone() { return { ...this }; }, async text() { return url === FONT_CSS ? CSS_BODY : ""; } };
-    return res;
+    return { url, status, ok: status >= 200 && status < 300, type: "basic", from: "net", clone() { return { ...this }; } };
   };
   const handlers = {};
   const self = { addEventListener: (t, f) => (handlers[t] = f), skipWaiting() {}, clients: { claim() {} }, location: { origin: ORIGIN } };
   const ctx = vm.createContext({ self, caches, fetch: (r) => net.fetch(r), URL, location: self.location, Promise, console,
-    ...(wasm === "none" ? {} : { WebAssembly: wasm }), Uint8Array, Error, TypeError, Set, setTimeout: (f, ms) => setTimeout(f, ms * timeScale), clearTimeout });
-  if (wasm === "none") vm.runInContext("delete globalThis.WebAssembly", ctx);   // the context has its own built-in
+    Uint8Array, Error, TypeError, Set, setTimeout: (f, ms) => setTimeout(f, ms * timeScale), clearTimeout });
   vm.runInContext(SRC, ctx);
   const fire = async (type) => { let p; handlers[type]({ waitUntil: (x) => (p = x) }); return p; };
   const request = async (url, mode = "cors") => {
@@ -90,44 +81,45 @@ const visit = async (env) => {
   return failed;
 };
 
-test("offline works after ONE online visit: install precaches MediaPipe bundle, wasm, models and Latin fonts", async () => {
+test("offline works after ONE online visit: install precaches the vendored MediaPipe files, models and fonts", async () => {
   const env = makeEnv();
   await env.fire("install"); await env.fire("activate");   // visit 1: page uncontrolled, its own requests bypass the SW
-  const c = env.cached();
-  for (const u of [...HEAVY, FONT_CSS, LATIN]) assert.ok(c.includes(u), "precached: " + u);
-  assert.ok(!c.includes(CYRILLIC), "only the Latin font subset is precached");
+  for (const u of VENDOR) assert.ok(env.cached().includes(u), "precached: " + u);
   env.net.online = false;
   assert.deepEqual(await visit(env), [], "offline reload after visit 1");
 });
 
-test("sw.js names the same MediaPipe version, models and font CSS as app.js and index.html", () => {
-  assert.ok(APP.includes(`"${MP}/vision_bundle.mjs"`) && APP.includes(`"${MP}/wasm"`), "app.js loads " + MP);
-  assert.ok(SRC.includes(`const MP = "${MP}"`), "sw.js precaches " + MP);
-  for (const u of [...MODELS, FONT_CSS]) assert.ok(SRC.includes(`"${u}"`), "sw.js lists " + u);
-  assert.equal(MODELS.length, 2);
+test("sw.js lists every vendored file that app.js and style.css use, and the files exist", () => {
+  for (const f of ["./vendor/vision_bundle.mjs", "./vendor/wasm", "./vendor/models/face_landmarker.task", "./vendor/models/hand_landmarker.task"])
+    assert.ok(APP.includes(`"${f}"`), "app.js uses " + f);
+  for (const f of VENDOR_FILES) {
+    assert.ok(SRC.includes(`"${f.slice(VDIR.length)}"`), "sw.js lists " + f);
+    assert.ok(fs.existsSync(new URL("../" + f, import.meta.url)), "exists: " + f);
+  }
+  for (const m of CSS.matchAll(/url\(vendor\/([^)]+)\)/g)) assert.ok(SRC.includes(`"${m[1]}"`), "sw.js lists font " + m[1]);
 });
 
-test("the SW caches the same wasm variant vision_bundle.mjs 0.10.14 will pick", async () => {
-  const bundleProbe = [0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11];
-  assert.match(SRC, new RegExp(bundleProbe.join(",")), "SIMD probe bytes match the bundle's");
-  const variants = async (wasm) => { const env = makeEnv({ wasm }); await env.fire("install");
-    return env.cached().filter((u) => u.includes("/wasm/")).sort(); };
-  assert.deepEqual(await variants(WebAssembly), [...SIMD].sort());                      // Node, like Safari 16.4+, has SIMD
-  assert.deepEqual(await variants({ instantiate: () => Promise.reject(new Error("no simd")) }), [...NOSIMD].sort());
-  assert.deepEqual(await variants("none"), [...SIMD, ...NOSIMD].sort(), "probe impossible: cache both");
-});
-
-test("a CDN failure does not fail install; a missing shell file still does", async () => {
+test("a failed vendored file or a missing shell file fails the install (atomic precache)", async () => {
   const env = makeEnv();
-  env.net.status[MODELS[1]] = 503; env.net.status[FONT_CSS] = 500;
-  await env.fire("install");
-  assert.ok(env.cached().includes(ORIGIN + "/app.js"));
-  assert.ok(!env.cached().includes(MODELS[1]), "a 503 is not cached");
-  assert.ok(env.cached().includes(MODELS[0]));
-
+  env.net.status[VENDOR[5]] = 503;
+  await assert.rejects(env.fire("install"));
   const env2 = makeEnv();
   env2.net.status[ORIGIN + "/assets/wizard.jpg"] = 404;
   await assert.rejects(env2.fire("install"));
+});
+
+test("cross-origin requests are not handled by the worker", async () => {
+  const env = makeEnv();
+  await env.fire("install"); await env.fire("activate");
+  assert.equal((await env.request("https://cdn.example/x.js")).handled, false);
+});
+
+test("vendored files are served cache-first, without touching the network", async () => {
+  const env = makeEnv();
+  await env.fire("install"); await env.fire("activate");
+  env.net.log.length = 0;
+  assert.equal((await env.request(VENDOR[5])).status, 200);
+  assert.deepEqual(env.net.log, []);
 });
 
 test("a transient 404 of an own file neither replaces nor hides the cached copy", async () => {
@@ -153,27 +145,9 @@ test("own files: network first, cached copy after the timeout on a stalled netwo
   assert.equal((await env.request(ORIGIN + "/?cpu", "navigate")).status, 200, "navigation with a query string uses ./");
 });
 
-test("an update reuses the previous version's heavy files instead of downloading 21 MB again", async () => {
+test("activate deletes the previous version's cache", async () => {
   const env = makeEnv();
-  const old = await env.caches.open("kitty-v3");
-  for (const u of HEAVY) await old.put(u, { url: u, status: 200, ok: true, type: "cors", clone() { return { ...this }; } });
-  await old.put(SIMD[0], { url: SIMD[0], status: 0, ok: false, type: "opaque", clone() { return { ...this }; } });   // runtime-cached via <script>
+  await env.caches.open("kitty-v3");
   await env.fire("install"); await env.fire("activate");
-  for (const u of HEAVY.filter((u) => u !== SIMD[0])) assert.ok(!env.net.log.includes(u), "not refetched: " + u);
-  assert.ok(env.net.log.includes(SIMD[0]), "an opaque old copy is refetched, not reused");
-  for (const u of HEAVY) assert.ok(env.cached().includes(u), "copied into " + V + ": " + u);
   assert.deepEqual(await env.caches.keys(), [V]);
-});
-
-test("heavy hosts are matched exactly: look-alike hosts are not cached, the real ones are", async () => {
-  const env = makeEnv();
-  await env.fire("install"); await env.fire("activate");
-  const REAL = [...MODELS, MP + "/vision_bundle.mjs", FONT_CSS, LATIN];
-  for (const x of REAL) {
-    const suffixed = new URL(x); suffixed.host += ".evil.example";
-    assert.equal((await env.request(suffixed.href)).handled, false, "look-alike is not heavy: " + suffixed.href);
-    const prefixed = new URL(x); prefixed.host = "x" + prefixed.host;
-    assert.equal((await env.request(prefixed.href)).handled, false, "prefixed host is not heavy: " + prefixed.href);
-  }
-  for (const u of REAL) assert.equal((await env.request(u)).handled, true, "heavy: " + u);
 });
