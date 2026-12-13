@@ -23,5 +23,5 @@ jobs:
           chrome="$(command -v google-chrome)" || { echo "::error::google-chrome not found on the runner"; exit 1; }
           echo "CHROMIUM=$chrome" >> "$GITHUB_ENV"
       # One retry each: a CDN hiccup while downloading MediaPipe/models should not turn CI red.
-      - run: node demo/snap-check.mjs || { echo "retrying snap-check once"; node demo/snap-check.mjs; }
-      - run: node demo/offline-check.mjs || { echo "retrying offline-check once"; node demo/offline-check.mjs; }
+      - run: node demo/snap-check.mjs || { echo "retrying snap-check once"; node demo/snap-check.mjs && echo "::warning title=browser-checks::snap-check failed once, passed on retry"; }
+      - run: node demo/offline-check.mjs || { echo "retrying offline-check once"; node demo/offline-check.mjs && echo "::warning title=browser-checks::offline-check failed once, passed on retry"; }
