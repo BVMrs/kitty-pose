@@ -1,0 +1,47 @@
+<!doctype html><meta charset="utf-8"><title>degrade</title>
+<script type="module">
+import { HandLandmarker, FilesetResolver } from "./vendor/vision_bundle.mjs";
+import { handFeatures } from "./memes.js";
+const MP = "./vendor/wasm";
+const MODEL = "./vendor/models/hand_landmarker.task";
+const GEST = ["thumbsUp", "shaka", "fist", "pointing", "openPalm"];
+const buf = new Uint8Array(await (await fetch(MODEL)).arrayBuffer());
+const fs = await FilesetResolver.forVisionTasks(MP);
+const hand = await HandLandmarker.createFromOptions(fs, { baseOptions: { modelAssetBuffer: buf, delegate: "CPU" }, runningMode: "IMAGE", numHands: 2 });
+const list = await (await fetch("./list.json")).json();
+// condition: long side L (null=native), brightness b, blur px, noise sigma (0-255)
+const CONDS = [
+  { name: "native", len: 0 }, { name: "h8", len: 8, ang: 0 }, { name: "h16", len: 16, ang: 0 }, { name: "h32", len: 32, ang: 0 },
+  { name: "v16", len: 16, ang: 90 }, { name: "d16", len: 16, ang: 45 }, { name: "h64", len: 64, ang: 0 },
+];
+let seed = 12345; const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(2 * Math.PI * rnd());
+const rows = [];
+for (const [cls, file] of list) {
+  const img = new Image(); img.src = `./img/${cls}/${file}`; await img.decode();
+  const aspect = img.naturalWidth / img.naturalHeight;
+  for (const c of CONDS) {
+    const w = img.naturalWidth, h = img.naturalHeight;
+    const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+    const cx = cv.getContext("2d", { willReadFrequently: true });
+    if (!c.len) cx.drawImage(img, 0, 0);
+    else {
+      // linear motion blur: mean of N copies shifted along a line of c.len px centred on the pixel (exposure of a moving hand)
+      const N = Math.min(c.len + 1, 17), acc = new Float32Array(w * h * 4), t = document.createElement("canvas"); t.width = w; t.height = h;
+      const tx = t.getContext("2d", { willReadFrequently: true }), r = c.ang * Math.PI / 180;
+      for (let i = 0; i < N; i++) {
+        const s = (i / (N - 1) - 0.5) * c.len;
+        tx.clearRect(0, 0, w, h); tx.drawImage(img, Math.round(s * Math.cos(r)), Math.round(s * Math.sin(r)));
+        const d = tx.getImageData(0, 0, w, h).data; for (let j = 0; j < d.length; j++) acc[j] += d[j];
+      }
+      const o = cx.createImageData(w, h); for (let j = 0; j < acc.length; j++) o.data[j] = j % 4 === 3 ? 255 : acc[j] / N;
+      cx.putImageData(o, 0, 0);
+    }
+    const hands = hand.detect(cv).landmarks || [];
+    const f = handFeatures(hands, null, aspect);
+    rows.push({ cls, file, cond: c.name, n: hands.length, g: GEST.find((g) => f[g]) || "none" });
+  }
+}
+await fetch("./result", { method: "POST", body: JSON.stringify(rows) });
+document.title = "done";
+</script>
