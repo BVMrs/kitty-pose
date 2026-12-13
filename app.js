@@ -1,12 +1,12 @@
-import { FaceLandmarker, HandLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+import { FaceLandmarker, HandLandmarker, FilesetResolver } from "./vendor/vision_bundle.mjs";
 import { MEMES, createChooser, handFeatures, faceFeatures } from "./memes.js";
 import { catSVG, PALETTES } from "./cats.js";
 import { snapCamera } from "./crop.js";
 
-const MP = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
+const MP = "./vendor/wasm";
 const MODELS = {
-  face: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
-  hand: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+  face: "./vendor/models/face_landmarker.task",
+  hand: "./vendor/models/hand_landmarker.task",
 };
 const HAND_LINKS = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 

@@ -12,7 +12,7 @@
 // (`sha256sum -c SHA256SUMS` works). The sha256 of SHA256SUMS is pinned below; a mismatch exits 1.
 // If the files are already there and match, nothing is downloaded.
 //
-// Usage: node demo/fetch-hagrid.mjs [--dest DIR] [--url URL] [--expect SHA256|--no-verify]
+// Usage: node demo/fetch-hagrid.mjs [--split test|val] [--dest DIR] [--url URL] [--expect SHA256|--no-verify]
 // No dependencies: Node >= 20 (global fetch, zlib).
 
 import { createHash } from "node:crypto";
@@ -27,6 +27,11 @@ export const HAGRID_V2_URL =
 // sha256 of the SHA256SUMS manifest of the 34 extracted annotations/test/*.json files.
 export const PINNED_SHA256 = "5ce00cd2609e182947e89535dc5e325c9a1c18b9639dc6e676ca4db595986012";
 export const DEFAULT_PREFIX = "annotations/test/";
+// sha256 of the manifest of the extracted annotations/val/*.json files (the held-out split to tune on, see
+// docs/demos/hagrid-eval.md). Its manifest is SHA256SUMS.val next to SHA256SUMS.
+export const PINNED = { test: PINNED_SHA256, val: "156f12620fe581fd6c3dc738ed0aa4ab82947713e18675665013e58e97ec32e8" };
+export const splitPrefix = (split) => `annotations/${split}/`;
+export const sumsName = (split) => (split === "test" ? "SHA256SUMS" : `SHA256SUMS.${split}`);
 
 // ---- CRC-32 (zip), so we do not depend on zlib.crc32 (Node >= 20.15 / 22.2) ----
 const CRC_TABLE = new Uint32Array(256).map((_, n) => {
@@ -162,8 +167,8 @@ export function manifest(files /* [{ name, sha256 }] */) {
 }
 
 // Recompute SHA256SUMS from the files on disk; returns its sha256, or null if anything is missing.
-export function verifyDir(dir) {
-  const sumsPath = join(dir, "SHA256SUMS");
+export function verifyDir(dir, sums = "SHA256SUMS") {
+  const sumsPath = join(dir, sums);
   if (!existsSync(sumsPath)) return null;
   const files = [];
   for (const line of readFileSync(sumsPath, "utf8").split("\n").filter(Boolean)) {
@@ -178,14 +183,15 @@ export function verifyDir(dir) {
 export async function fetchHagrid({
   url = HAGRID_V2_URL,
   dest,
-  expect = PINNED_SHA256, // null: do not verify (used to compute the pin)
-  prefix = DEFAULT_PREFIX,
+  split = "test",
+  expect = PINNED[split], // null: do not verify (used to compute the pin)
+  prefix = splitPrefix(split),
   concurrency = 4,
   fetchImpl,
   log = () => {},
 } = {}) {
   dest = resolve(dest);
-  if (expect && verifyDir(dest) === expect) {
+  if (expect && verifyDir(dest, sumsName(split)) === expect) {
     log(`up to date: ${dest} (sha256 ${expect})`);
     return { dest, sha256: expect, skipped: true, bytes: 0, files: null };
   }
@@ -225,10 +231,11 @@ export async function fetchHagrid({
           `The upstream data changed or the download is corrupt. Nothing was written to ${dest}.`,
       );
     }
-    writeFileSync(join(tmp, "SHA256SUMS"), sums);
-    rmSync(dest, { recursive: true, force: true });
-    mkdirSync(dirname(dest), { recursive: true });
-    renameSync(tmp, dest);
+    // replace only this split: the other split (and its manifest) in dest stays
+    mkdirSync(join(dest, "annotations"), { recursive: true });
+    rmSync(join(dest, prefix), { recursive: true, force: true });
+    renameSync(join(tmp, prefix), join(dest, prefix));
+    writeFileSync(join(dest, sumsName(split)), sums);
     return { dest, sha256: got, skipped: false, bytes: reader.bytes, files };
   } finally {
     rmSync(tmp, { recursive: true, force: true });
@@ -240,18 +247,22 @@ export function defaultDest(env = process.env) {
 }
 
 async function main(argv) {
-  const opt = { dest: defaultDest(), url: HAGRID_V2_URL, expect: PINNED_SHA256 };
+  const opt = { dest: defaultDest(), url: HAGRID_V2_URL, split: "test", expect: undefined };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--dest") opt.dest = argv[++i];
-    else if (a === "--url") opt.url = argv[++i];
+    else if (a === "--split") {
+      opt.split = argv[++i];
+      if (!PINNED[opt.split]) { console.error(`unknown split ${opt.split} (test|val)`); return 2; }
+    } else if (a === "--url") opt.url = argv[++i];
     else if (a === "--expect") opt.expect = argv[++i];
     else if (a === "--no-verify") opt.expect = null;
     else {
-      console.error("usage: node demo/fetch-hagrid.mjs [--dest DIR] [--url URL] [--expect SHA256|--no-verify]");
+      console.error("usage: node demo/fetch-hagrid.mjs [--split test|val] [--dest DIR] [--url URL] [--expect SHA256|--no-verify]");
       return 2;
     }
   }
+  if (opt.expect === undefined) opt.expect = PINNED[opt.split];
   const t0 = Date.now();
   try {
     const r = await fetchHagrid({ ...opt, log: (m) => console.error(m) });
