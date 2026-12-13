@@ -1,0 +1,40 @@
+== reference grep: every line below IS a load of demo/ (except the comment) and should be hit ==
+hit ref | plain relative | import "./demo/x.js";
+hit ref | dotdot | import("../demo/x.js")
+miss ref | two levels up | import("../../demo/x.js")
+hit ref | absolute | fetch("/demo/x.json")
+hit ref | sw SHELL entry |   './demo/face-clips.json',
+hit ref | html src | <script src="demo/x.js"></script>
+miss ref | html src unquoted | <script src = demo/x.js></script>
+hit ref | concat base | const u = BASE + "demo/" + f;
+miss ref | concat split | import("./de" + "mo/x.js")
+miss ref | template var | fetch(`${root}/demo/x`)
+hit ref | new URL | new URL("demo/x.js", location)
+miss ref | no trailing slash | fetch("./demo")
+hit ref | link href | <link href="demo/x.css">
+hit ref | import map | {"imports":{"d":"/demo/x.js"}}
+miss ref | after colon unquoted | const p = {src: demo/x.js}
+miss ref | comment (benign) | // see demo/face-dump.mjs
+== copy grep: every line below IS a copy of the rules and should be hit ==
+hit copy | function | function handFeatures(h){}
+hit copy | const | const handFeatures = (h) => 1
+hit copy | export function | export function handFeatures(h){}
+miss copy | var | var handFeatures = function(){}
+hit copy | async fn | async function fingerState(){}
+miss copy | object method | const o = { handFeatures(h){ } }
+miss copy | class method | class A { fingerState(h){} }
+miss copy | assign | exports.handFeatures = h => 1
+miss copy | renamed copy | function handFeaturesLocal(h){}
+miss copy | renamed 2 | const feats = (h) => h.thumbOut && h.tipUp
+miss copy | tab separator | const	handFeatures=(h)=>1
+== import grep: valid imports of the real rules; hit = accepted ==
+accepted | import { handFeatures } from "../memes.js";
+accepted | import { handFeatures, MEMES } from "../memes.js";
+REJECTED | import { handFeatures } from '../memes.js';
+accepted | import {handFeatures} from "../memes.js"
+REJECTED | import {\n  handFeatures,\n} from "../memes.js";
+accepted | import { handFeatures as hf } from "../memes.js";
+REJECTED | import * as M from "../memes.js"; const {handFeatures} = M;
+REJECTED | const { handFeatures } = await import("../memes.js");
+REJECTED | import { handFeatures } from "../memes.js?v=2";
+REJECTED | import { handFeatures } from "../vendor/memes.js";
