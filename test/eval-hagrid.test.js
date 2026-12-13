@@ -115,6 +115,32 @@ test("predict passes the image aspect to handFeatures", () => {
   assert.equal(predict(h, 0.5), "fist");
 });
 
+test("per-class split: palm and stop separate, skipped counted per class", () => {
+  const conf = {}, skip = { noLandmarks: 0 };
+  countFile("palm", { a: { labels: ["palm", "palm"], hand_landmarks: [PALM, PALM] } }, conf, skip);
+  countFile("stop", { a: { labels: ["stop", "stop", "stop"], hand_landmarks: [[], [], FIST] } }, conf, skip);
+  assert.equal(skip.noLandmarks, 2);
+  assert.deepEqual(skip.byClass, { palm: { skipped: 0, total: 2 }, stop: { skipped: 2, total: 3 } });
+  const r = score(conf, skip.byClass);
+  assert.equal(r.perClass.palm.recall, 1);
+  assert.equal(r.perClass.stop.recall, 0);
+  assert.equal(r.perClass.stop.skipped, 2);
+  assert.equal(r.perClass.stop.total, 3);
+  assert.equal(r.gestures.openPalm.recall, 2 / 3);
+  assert.ok("distinct" in r.falseTriggerRates && "noGesture" in r.falseTriggerRates && "allNonMapped" in r.falseTriggerRates);
+});
+
+test("a class with only skipped hands still appears per class", () => {
+  const dir = mkdtempSync(join(tmpdir(), "eval-hagrid-"));
+  try {
+    writeFileSync(join(dir, "stop.json"), JSON.stringify({ a: { labels: ["stop", "stop"], hand_landmarks: [[], []] } }));
+    const r = evaluateDir(dir);
+    assert.equal(r.perClass.stop.skipped, 2);
+    assert.match(formatReport(r), /^stop /m);
+  } finally { rmSync(dir, { recursive: true }); }
+});
+
+
 test("checkThresholds: passes at the baseline, fails on a recall drop or a false-trigger rise", () => {
   const t = JSON.parse(readFileSync(new URL("../demo/thresholds.json", import.meta.url), "utf8"));
   assert.equal(t.decided, true);

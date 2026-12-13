@@ -26,21 +26,18 @@ Option `--timeout S`. Needs Node 22, Chromium and network access for the one onl
 ~21 MB). No GPU needed. It serves the repo from 127.0.0.1 itself.
 
 ## Sample results
-Run 2026-11-29, commit `9ffefaa`, Chromium 149 headless, 3 CPU cores (whole run incl. the snap check: 1 m 10 s):
+Run 2026-12-07 (after #99: everything vendored), Chromium 149 headless:
 
 ```
-visit 1 (online): service worker activated after 3.4 s; cache kitty-v8: 34 entries, 8 external:
-  cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs
-  … wasm/vision_wasm_internal.js, vision_wasm_internal.wasm
-  storage.googleapis.com/…/face_landmarker.task, …/hand_landmarker.task
-  fonts.googleapis.com/css2?family=Anton&family=Inter…, 2 × fonts.gstatic.com woff2
+visit 1 (online): service worker activated after 8.0 s; cache kitty-v9: 35 entries, 0 external:
 visit 1: kitty pose: storage.persist() -> false (browser tab); Home Screen hint shown
-visit 2 (offline): 5 frames detected after 6.6 s; 35 responses, 35 from the service worker, 0 from the network;
+visit 2 (offline): 5 frames detected after 15.2 s; 37 responses, 37 from the service worker, 0 from the network;
   0 failed loads; 0 page errors
 OK: the app starts and detects offline after one visit
 ```
-How to read it: the cache name `kitty-v8` and entry count change with each `V` bump in `sw.js`. "8 external" are the
-CDN files that make offline possible. "35 of 35 from the service worker, 0 from the network" is the actual proof.
+How to read it: the cache name `kitty-v9` and entry count change with each `V` bump in `sw.js`. "0 external" means nothing
+is cached from another origin (before #99 there were 8: CDN, model and font hosts). "37 of 37 from the service worker,
+0 from the network" is the actual proof.
 `persist() -> false` is normal for Chromium on a tab; the hint tells people to add the app to the Home Screen.
 
 ## Limits and next steps
