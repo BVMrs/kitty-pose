@@ -1,0 +1,18 @@
+want  grep   proto  mutant
+PASS  PASS   PASS   baseline (real tree)
+PASS  FAIL   PASS   eval import with single quotes
+PASS  FAIL   PASS   eval import split over 3 lines (Prettier)
+PASS  PASS   PASS   eval import 'as hf' alias
+PASS  FAIL   PASS   eval uses import * as M
+PASS  PASS   PASS   app.js comment mentions demo/x
+FAIL  FAIL   FAIL   app.js imports ./demo/x.js
+FAIL  PASS   FAIL   app.js fetches `${root}/demo/x`
+FAIL  PASS   FAIL   app.js dynamic import split ./de+mo/
+FAIL  PASS   FAIL   cats.js imports ./demo/x.js (transitive)
+FAIL  PASS   FAIL   crop.js imports ./demo/x.js (transitive)
+FAIL  FAIL   FAIL   sw.js SHELL gets ./demo/face-clips.json
+FAIL  FAIL   FAIL   index.html <script src=demo/x.js>
+FAIL  FAIL   FAIL   eval imports ../vendor/memes.js (stale copy)
+FAIL  PASS   FAIL   eval keeps import but predicts with own rules (renamed)
+FAIL  FAIL   FAIL   eval predicts with own rules, import dropped
+FAIL  FAIL   FAIL   eval with copied rules under another name (no import)
