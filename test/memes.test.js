@@ -190,3 +190,22 @@ test("a slow device (600 ms per frame) still switches memes", () => {
   assert.ok(changed, "meme should be shown at ~1.7 fps");
   assert.notEqual(c.current, "stare");
 });
+
+test("GAP_MS boundary: a 2000 ms step keeps EMA and switches, a 2001 ms step clears pending and EMA", () => {
+  const thumbs = { ...faceFeatures({}), ...handFeatures([hand([1, 0, 0, 0, 0])], face), face: true };
+  const run = (dt) => {
+    const c = createChooser();
+    let changed = false;
+    const emas = [];
+    for (let i = 0; i < 4; i++) { changed = c.step(thumbs, i * dt) || changed; emas.push(c.ema.thumbs); }
+    return { c, changed, emas };
+  };
+  const keep = run(2000);
+  assert.ok(keep.emas[1] > keep.emas[0] && keep.emas[2] > keep.emas[1], "EMA accumulates across 2000 ms steps");
+  assert.ok(keep.changed, "meme switches at 2000 ms steps");
+  assert.equal(keep.c.current, "thumbs");
+  const drop = run(2001);
+  assert.ok(drop.emas.every((v) => Math.abs(v - drop.emas[0]) < 1e-12), "EMA restarts on every 2001 ms step");
+  assert.equal(drop.changed, false, "pending is cleared each 2001 ms step, so no switch");
+  assert.equal(drop.c.current, "stare");
+});
