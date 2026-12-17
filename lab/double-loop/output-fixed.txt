@@ -1,0 +1,3 @@
+hide+show, queued callback survives hidden period    before: 1L/1d 1L/1d 1L/1d | after show: 2L/1d 1L/1d 1L/1d 1L/1d 1L/1d
+hide+show, callback fires once while hidden (dies)   before: 1L/1d 1L/1d 1L/1d | after show: 1L/1d 1L/1d 1L/1d 1L/1d 1L/1d
+5 quick hide+show cycles                             before: 1L/1d 1L/1d 1L/1d | after show: 6L/1d 1L/1d 1L/1d 1L/1d 1L/1d
