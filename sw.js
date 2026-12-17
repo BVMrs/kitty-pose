@@ -19,19 +19,24 @@ self.addEventListener("activate", (e) => e.waitUntil(
 function networkFirst(e) {
   const req = e.request;
   const cached = () => caches.match(req, { ignoreSearch: req.mode === "navigate" });   // "./?cpu" -> "./"
+  let settle;
+  // waitUntil is only legal while the event is still alive: after the timeout fallback answers the page it would throw
+  // InvalidStateError and the late fresh copy would never be stored. So extend the lifetime once, up front, over the whole
+  // fetch-and-put (the browser still caps how long a worker may stay alive).
+  e.waitUntil(new Promise((r) => { settle = r; }));
   return new Promise((resolve, reject) => {
     let done = false;
     const finish = (r) => { if (!done) { done = true; resolve(r); } };
     const timer = setTimeout(() => cached().then((c) => c && finish(c)), NET_TIMEOUT_MS);
     fetch(req).then(async (r) => {
       clearTimeout(timer);
-      if (r.ok) { const cl = r.clone(); e.waitUntil(caches.open(V).then((c) => c.put(req, cl))); return finish(r); }
+      if (r.ok) { const cl = r.clone(); finish(r); await caches.open(V).then((c) => c.put(req, cl)); return; }
       finish((await cached()) || r);       // a 404/500 (deploy gap) never replaces or hides the good copy
     }, async (err) => {
       clearTimeout(timer);
       const c = await cached();
       if (c) finish(c); else if (!done) { done = true; reject(err); }
-    });
+    }).catch(() => {}).then(settle);       // a failed put must not leave the event pending forever
   });
 }
 
