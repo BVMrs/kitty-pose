@@ -1,0 +1,10 @@
+== current app.js ==
+A models fail once (offline blip at page load: 2 model fetches fail)
+  tap 1: intro shown=true err="⚠️ Failed to fetch" live camera tracks=1 fetches=2
+  tap 2 (network back): intro shown=true running detections=0 live tracks=1 fetches=2 err="⚠️ Failed to fetch"
+C models still down at tap 1 (4 fetches fail), back at tap 2
+  tap 1: intro shown=true err="⚠️ Failed to fetch" live camera tracks=1 fetches=2
+  tap 2 (network back): intro shown=true running detections=0 live tracks=1 fetches=2 err="⚠️ Failed to fetch"
+B no failure (control)
+  tap 1: intro shown=false err="" live camera tracks=1 fetches=2
+  tap 2 (network back): intro shown=false running detections=44 live tracks=1 fetches=2 err=""
