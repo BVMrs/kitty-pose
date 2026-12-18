@@ -219,9 +219,11 @@ export async function dumpClip(clip, { labels, out, lead = 2, tail = 2, width = 
     if (frames[0].i >= v.lead && !process.env.KITTY_DEBUG) throw new Error(`the first detected frame (${frames[0].i}) is past the ${v.lead}-frame lead-in: raise --lead`);
     if (!names) throw new Error("no face was found in any frame");
 
-    // clip.video is the only aspect the replay knows: a mid-run resolution change would be replayed wrongly.
-    const odd = frames.find((f) => f.vw !== frames[0].vw || f.vh !== frames[0].vh);
-    if (odd) throw new Error(`the video size changed mid-run: frame ${frames[0].i} is ${frames[0].vw}x${frames[0].vh}, frame ${odd.i} is ${odd.vw}x${odd.vh}`);
+    // Replay (face-trace.js frameFeatures) only uses the aspect ratio vw/vh, and landmarks are normalised, so a
+    // same-aspect resolution change (e.g. 640x480 -> 1280x960) is harmless and allowed; clip.video keeps the first
+    // frame's size. A different aspect would be replayed wrongly, so it fails the dump (cross-multiplied: exact).
+    const odd = frames.find((f) => f.vw * frames[0].vh !== f.vh * frames[0].vw);
+    if (odd) throw new Error(`the video aspect changed mid-run: frame ${frames[0].i} is ${frames[0].vw}x${frames[0].vh}, frame ${odd.i} is ${odd.vw}x${odd.vh}`);
 
     const labelSet = labels ?? {};
     const dump = {
