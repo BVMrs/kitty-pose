@@ -1,0 +1,11 @@
+== candidate ==
+NotAllowedError       | ⚠️ camera access was blocked. Allow it for this site in your browser's settings (Safari: Settings → Safari → Camera), then try again.
+NotAllowedError       | ⚠️ camera access was blocked. Allow it for this site in your browser's settings (Safari: Settings → Safari → Camera), then try again.
+NotFoundError         | ⚠️ no camera was found on this device.
+NotFoundError         | ⚠️ no camera was found on this device.
+NotReadableError      | ⚠️ the camera is busy or could not start. Close other apps that use it (calls, other tabs), then try again.
+NotReadableError      | ⚠️ the camera is busy or could not start. Close other apps that use it (calls, other tabs), then try again.
+OverconstrainedError  | ⚠️ no camera was found on this device.
+AbortError            | ⚠️ the camera is busy or could not start. Close other apps that use it (calls, other tabs), then try again.
+SecurityError         | ⚠️ camera access was blocked. Allow it for this site in your browser's settings (Safari: Settings → Safari → Camera), then try again.
+TypeError             | ⚠️ Failed to execute 'getUserMedia' on 'MediaDevices'

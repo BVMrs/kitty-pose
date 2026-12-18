@@ -1,0 +1,11 @@
+== current app.js ==
+NotAllowedError       | ⚠️ camera access was blocked. Allow it in Settings → Safari → Camera, then try again.
+NotAllowedError       | ⚠️ camera access was blocked. Allow it in Settings → Safari → Camera, then try again.
+NotFoundError         | ⚠️ Requested device not found
+NotFoundError         | ⚠️ The object can not be found here.
+NotReadableError      | ⚠️ Could not start video source
+NotReadableError      | ⚠️ Failed to allocate videosource
+OverconstrainedError  | ⚠️ Constraints could not be satisfied
+AbortError            | ⚠️ Starting videoinput failed
+SecurityError         | ⚠️ Permission denied by permissions policy
+TypeError             | ⚠️ Failed to execute 'getUserMedia' on 'MediaDevices'
