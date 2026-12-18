@@ -1,0 +1,5 @@
+== current app.js ==
+control: GPU ok: landmarkers alive=2 (a healthy app needs 2), GPU instances still alive=2
+GPU Face ok, GPU Hand throws -> CPU: landmarkers alive=3 (a healthy app needs 2), GPU instances still alive=1
+GPU Face throws -> CPU (nothing to leak): landmarkers alive=2 (a healthy app needs 2), GPU instances still alive=0
+GPU Face ok, GPU Hand throws, CPU Hand throws (total failure): landmarkers alive=2 (a healthy app needs 2), GPU instances still alive=1
