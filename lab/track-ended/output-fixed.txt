@@ -1,0 +1,3 @@
+== candidate fix ==
+A rVFC browser (iOS Safari 15.4+)  | detections/40 ticks after track ended: 0   | intro shown again: true  | error text: "camera stopped" | detections before: 22
+B rAF-only fallback                | detections/40 ticks after track ended: 0   | intro shown again: true  | error text: "camera stopped" | detections before: 22
