@@ -19,7 +19,7 @@ const VENDOR = VENDOR_FILES.map((f) => ORIGIN + "/" + f);
 
 // One page load: shell, every meme photo (app.js preloads them), and the vendored MediaPipe files and fonts.
 const PAGE = [["/", "navigate"], ...["/style.css", "/app.js", "/memes.js", "/cats.js", "/crop.js", "/manifest.webmanifest", "/icon.svg",
-  ...fs.readdirSync(new URL("../assets", import.meta.url)).map((f) => "/assets/" + f)].map((p) => [p, "same-origin"])]
+  ...fs.readdirSync(new URL("../assets", import.meta.url)).filter((f) => /\.(jpe?g|png|gif|webp)$/i.test(f)).map((f) => "/assets/" + f)].map((p) => [p, "same-origin"])]
   .map(([p, m]) => [ORIGIN + p, m])
   .concat(VENDOR.map((u) => [u, "cors"]));
 
