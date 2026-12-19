@@ -1,0 +1,6 @@
+{"fps":5,"worstAlternating":{"n":75,"minGap":800,"max1s":2,"k":4,"period_ms":800},"random300s":{"n":54,"minGap":600,"max1s":2}}
+{"fps":10,"worstAlternating":{"n":120,"minGap":500,"max1s":2,"k":5,"period_ms":500},"random300s":{"n":32,"minGap":600,"max1s":2}}
+{"fps":15,"worstAlternating":{"n":179,"minGap":333.3333333333212,"max1s":4,"k":5,"period_ms":333},"random300s":{"n":13,"minGap":533.3333333332557,"max1s":2}}
+{"fps":30,"worstAlternating":{"n":224,"minGap":266.66666666665697,"max1s":4,"k":8,"period_ms":267},"random300s":{"n":2,"minGap":81500.00000002247,"max1s":1}}
+{"fps":60,"worstAlternating":{"n":239,"minGap":249.99999999996362,"max1s":5,"k":15,"period_ms":250},"random300s":{"n":0,"minGap":null,"max1s":0}}
+{"fps":120,"worstAlternating":{"n":257,"minGap":233.33333333329938,"max1s":5,"k":28,"period_ms":233},"random300s":{"n":0,"minGap":null,"max1s":0}}

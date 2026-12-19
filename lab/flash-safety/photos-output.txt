@@ -1,0 +1,24 @@
+wizard.jpg           meanL 0.056  p5 0.001  p95 0.288
+smug.jpg             meanL 0.148  p5 0.001  p95 0.487
+angry-fist.jpg       meanL 0.150  p5 0.013  p95 0.564
+crying.jpg           meanL 0.155  p5 0.012  p95 0.405
+lookaway.jpg         meanL 0.208  p5 0.015  p95 0.683
+shaka.jpg            meanL 0.240  p5 0.020  p95 0.648
+laugh-point.gif      meanL 0.276  p5 0.037  p95 0.650
+point.jpg            meanL 0.286  p5 0.021  p95 0.855
+fistbump.jpg         meanL 0.301  p5 0.025  p95 0.719
+side-eye.jpg         meanL 0.313  p5 0.063  p95 0.844
+hiss.jpg             meanL 0.319  p5 0.024  p95 0.961
+smile.jpg            meanL 0.332  p5 0.017  p95 0.772
+stare.jpg            meanL 0.342  p5 0.008  p95 0.939
+shocked.jpg          meanL 0.363  p5 0.045  p95 0.780
+close-stare.jpg      meanL 0.376  p5 0.022  p95 0.749
+think.jpg            meanL 0.394  p5 0.031  p95 0.697
+pop.jpg              meanL 0.638  p5 0.019  p95 1.000
+largest mean-luminance steps (>=0.10 and darker<0.80 would count as a flash transition):
+  0.582  pop.jpg <-> wizard.jpg
+  0.490  pop.jpg <-> smug.jpg
+  0.488  angry-fist.jpg <-> pop.jpg
+  0.483  crying.jpg <-> pop.jpg
+  0.430  lookaway.jpg <-> pop.jpg
+pairs with step >= 0.10: 72 of 136

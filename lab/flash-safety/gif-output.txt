@@ -1,0 +1,8 @@
+frames 6 durations ms min/max/total 100 100 600 size (220, 220)
+whole  meanL min/max 0.264/0.276 max step 0.012 transitions>=.1, flashes, max flashes/s: (0, 0, 0)
+TL     meanL min/max 0.212/0.216 max step 0.004 transitions>=.1, flashes, max flashes/s: (0, 0, 0)
+TR     meanL min/max 0.162/0.198 max step 0.036 transitions>=.1, flashes, max flashes/s: (0, 0, 0)
+BL     meanL min/max 0.403/0.405 max step 0.002 transitions>=.1, flashes, max flashes/s: (0, 0, 0)
+BR     meanL min/max 0.280/0.289 max step 0.009 transitions>=.1, flashes, max flashes/s: (0, 0, 0)
+pixel fraction changing >=0.1 L between frames: max 0.17 mean 0.10
+loop seam (last->first) mean L step 0.011
