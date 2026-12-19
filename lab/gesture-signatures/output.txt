@@ -1,0 +1,62 @@
+class | n | hand-flag fires | top 3 signatures (thumb index middle ring pinky; 1=extended)
+call              3927  45% | 00001  54%  10001  44%  10000   1%
+dislike           3857 100% | 10000  61%  00000  38%  11111   0%
+fist              3917 100% | 00000  92%  10000   8%  10001   0%
+four              3935  53% | 11111  53%  01111  47%  11100   0%
+grabbing          3607  53% | 00000  22%  11111  12%  01111   9%
+grip              3214  50% | 01111  30%  11111  23%  00000  18%
+like              3792 100% | 10000  62%  00000  37%  11000   0%
+little_finger     3932  14% | 00001  85%  10001  14%  00000   0%
+middle_finger     3457   2% | 00100  49%  10100  47%  11100   1%
+mute              3994  90% | 11000  50%  01000  36%  11001   4%
+no_gesture         349  56% | 01111  30%  11111  25%  10000  21%
+ok                3877  22% | 00111  46%  11111  22%  10111  18%
+one               3850  99% | 01000  89%  11000   9%  00000   1%
+palm              3974  96% | 11111  96%  01111   4%
+peace             3925   0% | 01100  53%  11100  46%  01000   0%
+peace_inverted    4116   0% | 11100  69%  01100  30%  01000   0%
+point             3351  80% | 00000  26%  11000  21%  10000  19%
+rock              3885   1% | 01001  69%  11001  30%  01000   0%
+stop              3953  25% | 01111  75%  11111  25%  01110   0%
+stop_inverted     4007  10% | 01111  90%  11111  10%  01110   0%
+three             3932   1% | 11110  70%  01110  28%  11111   0%
+three2            4196   0% | 11100  97%  01100   3%  11000   0%
+three3            3934   0% | 01101  71%  11101  28%  01011   0%
+three_gun         3372   1% | 11100  70%  01100  30%  11111   1%
+thumb_index       3635 100% | 11000  99%  01000   0%  10000   0%
+two_up            4046   0% | 01100  61%  11100  39%  11000   0%
+two_up_inverted   4013   0% | 11100  71%  01100  28%  11000   0%
+
+signature | total | top classes (share of signature)
+11100  15838 three2  26%  two_up_inverted  18%  peace_inverted  18%  three_gun  15%
+01111  10629 stop_inverted  34%  stop  28%  four  17%  grip   9%
+11111   9562 palm  40%  four  22%  stop  10%  ok   9%
+00000   8918 fist  40%  dislike  16%  like  16%  point  10%
+01100   8355 two_up  29%  peace  25%  peace_inverted  15%  two_up_inverted  13%
+11000   6917 thumb_index  52%  mute  29%  point  10%  one   5%
+10000   6114 like  39%  dislike  38%  point  10%  fist   5%
+00001   5873 little_finger  57%  call  36%  grabbing   4%  grip   2%
+01000   5649 one  61%  mute  25%  point   7%  grip   3%
+01101   2907 three3  96%  grip   2%  grabbing   1%  mute   0%
+01001   2894 rock  92%  grip   4%  mute   2%  grabbing   1%
+11110   2886 three  96%  grabbing   2%  grip   1%  point   0%
+10001   2429 call  71%  little_finger  22%  grabbing   5%  grip   1%
+00111   2042 ok  87%  grabbing   9%  point   3%  three   0%
+
+thumb-agnostic pattern (index middle ring pinky) | n | recall of its top class | precision-ish: top classes
+1100  24193 three2 100% of class; peace_inverted  99% of class; two_up  99% of class; two_up_inverted  99% of class; peace  99% of class; three_gun  99% of class
+0100   3595 middle_finger  96% of class; point   6% of class; grabbing   2% of class; two_up_inverted   0% of class; two_up   0% of class; dislike   0% of class
+1110   4152 three  98% of class; grabbing   3% of class; grip   2% of class; point   1% of class; no_gesture   5% of class; stop   0% of class
+1001   4373 rock  99% of class; mute   6% of class; grip   4% of class; grabbing   3% of class; point   1% of class; call   0% of class
+0111   2879 ok  64% of class; grabbing   7% of class; point   3% of class; grip   0% of class; three   0% of class; call   0% of class
+0001   8302 little_finger  99% of class; call  97% of class; grabbing  10% of class; grip   5% of class; point   1% of class; rock   0% of class
+1101   4127 three3  99% of class; grip   3% of class; grabbing   2% of class; mute   1% of class; point   1% of class; peace   0% of class
+1111  20191 stop_inverted 100% of class; palm 100% of class; stop 100% of class; four 100% of class; grip  53% of class; ok  36% of class
+0000  15032 fist 100% of class; dislike  99% of class; like  99% of class; point  45% of class; grabbing  30% of class; grip  20% of class
+
+candidate new gesture | pattern | recall on target classes | fires on OTHER classes (n, % of their hands) | on no_gesture
+peace          1100  99% 8207 (9.8%)   5%
+rock           1001  99% 539 (0.6%)   0%
+three          1110  98% 281 (0.3%)   5%
+ok             0111  64% 394 (0.4%)   0%
+middle finger  0100  96% 276 (0.3%)   0%
