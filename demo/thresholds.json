@@ -1,24 +1,24 @@
 {
   "decided": true,
   "decision": "Owner decision (charter open question 1, issue #97): Option A, regression gate now, target later. Applied by default after 48 h without an owner answer (D-29).",
-  "baselineDate": "2026-12-08",
-  "dataset": "HaGRIDv2 test split (pinned by demo/fetch-hagrid.mjs), measured with memes.js unchanged",
-  "note": "Baseline figures assume square images and will be re-measured once the image aspect is handled; then update the values here. Values only ratchet up (recall) / down (false triggers).",
+  "baselineDate": "2026-12-10",
+  "dataset": "HaGRIDv2 test split (pinned by demo/fetch-hagrid.mjs), memes.js unchanged, image aspect 0.75 (#94)",
+  "note": "Baseline re-measured with the image aspect handled (aspect 0.75, was square). Values only ratchet up (recall) / down (false triggers).",
   "tolerance": {
     "recallDrop": 0.01,
     "falseTriggerRise": 0.005
   },
   "recall": {
-    "thumbsUp": 0.8486,
-    "shaka": 0.5369,
-    "fist": 0.9455,
-    "pointing": 0.9893,
-    "palm": 0.9012,
-    "stop": 0.1038
+    "thumbsUp": 0.959,
+    "shaka": 0.645,
+    "fist": 0.96,
+    "pointing": 0.99,
+    "palm": 0.788,
+    "stop": 0.032
   },
   "falseTrigger": {
-    "distinct": 0.0506,
-    "noGesture": 0.5684
+    "distinct": 0.025,
+    "noGesture": 0.531
   },
   "target": {
     "recall": 0.85,

@@ -23,7 +23,7 @@
 // Prediction for one hand: the first of GESTURES that handFeatures([hand], null, aspect) fires, else "none".
 // Hands without 21 landmarks (MediaPipe failed on them) are skipped and counted.
 //
-// Usage: node demo/eval-hagrid.js [--split val|test] [--dir DIR] [--json] [--check [FILE]]
+// Usage: node demo/eval-hagrid.js [--split val|test] [--dir DIR] [--json] [--aspect W/H] [--check [FILE]]
 //   --check exits 1 when a per-class recall falls more than 0.01 below, or a false-trigger rate rises more than
 //   0.005 above, the stored baseline in demo/thresholds.json (owner decision, issue #97).
 //   DIR defaults to <fetch-hagrid dest>/annotations/<split> (test by default; tune on val; fetch val with fetch-hagrid.mjs --split val; $HAGRID_DIR or ~/.cache/agent-data/kitty-pose/hagrid-v2).
@@ -225,14 +225,15 @@ export function checkThresholds(r, t) {
 }
 
 export function main(argv) {
-  let dir = null, split = "test", json = false, check = null, sizesFile = join(defaultDest(), "sizes.json");
+  let dir = null, split = "test", json = false, check = null, sizesFile = join(defaultDest(), "sizes.json"), aspect = null;
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--dir") dir = argv[++i];
     else if (argv[i] === "--split") split = argv[++i];
     else if (argv[i] === "--json") json = true;
     else if (argv[i] === "--sizes") sizesFile = argv[++i];
+    else if (argv[i] === "--aspect") { aspect = Number(argv[++i]); if (!(aspect > 0)) { console.error("--aspect needs a positive number (width/height)"); return 2; } }
     else if (argv[i] === "--check") check = argv[i + 1] && !argv[i + 1].startsWith("--") ? argv[++i] : THRESHOLDS;
-    else { console.error(`unknown option ${argv[i]}\nusage: node demo/eval-hagrid.js [--split val|test] [--dir DIR] [--sizes sizes.json] [--json] [--check [FILE]]`); return 2; }
+    else { console.error(`unknown option ${argv[i]}\nusage: node demo/eval-hagrid.js [--split val|test] [--dir DIR] [--sizes sizes.json] [--aspect W/H] [--json] [--check [FILE]]`); return 2; }
   }
   if (!["val", "test"].includes(split)) { console.error(`unknown split ${split}`); return 2; }
   dir ||= join(defaultDest(), "annotations", split);
@@ -240,7 +241,11 @@ export function main(argv) {
   // With sizes.json ({id: [w, h]}) every hand gets its image's aspect. Without it the true aspect is unknown, so
   // report the band of plausible frames (portrait 9:16, square, landscape 16:9) instead of one number.
   const runs = [];
-  if (existsSync(sizesFile)) {
+  // the stored baseline was measured at aspect 0.75 (dominant source shape, #94): --check without sizes or --aspect uses it
+  if (check && !aspect && !existsSync(sizesFile)) aspect = 0.75;
+  if (aspect) {
+    runs.push(evaluateDir(dir, { aspect }));
+  } else if (existsSync(sizesFile)) {
     runs.push(evaluateDir(dir, { sizes: JSON.parse(readFileSync(sizesFile, "utf8")), sizesSource: sizesFile }));
   } else {
     for (const [name, aspect] of BAND) runs.push({ name, ...evaluateDir(dir, { aspect }) });
@@ -255,8 +260,7 @@ export function main(argv) {
     if (empty.length) { console.error(`no scored hands for mapped gesture(s): ${empty.join(", ")}`); return 1; }
   }
   if (check) {
-    // the stored baseline was measured on square frames, so without sizes check the 1:1 run
-    const r = runs.find((x) => x.name === "1:1") || runs[0];
+    const r = runs[0];
     const fails = checkThresholds(r, JSON.parse(readFileSync(check, "utf8")));
     for (const f of fails) console.error(`FAIL ${f}`);
     console.error(fails.length ? `check: ${fails.length} regression(s) against ${check}` : `check: ok against ${check}`);

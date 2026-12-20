@@ -160,12 +160,12 @@ test("checkThresholds: passes at the baseline, fails on a recall drop or a false
   const t = JSON.parse(readFileSync(new URL("../demo/thresholds.json", import.meta.url), "utf8"));
   assert.equal(t.decided, true);
   const conf = (likeHit, ngFire) => ({
-    like: { thumbsUp: likeHit, none: 100 - likeHit }, call: { shaka: 54, none: 46 }, fist: { fist: 95, none: 5 },
-    one: { pointing: 99, none: 1 }, palm: { openPalm: 90, none: 10 }, stop: { openPalm: 10, none: 90 },
-    peace: { none: 95, fist: 5 }, no_gesture: { none: 100 - ngFire, fist: ngFire },
+    like: { thumbsUp: likeHit, none: 100 - likeHit }, call: { shaka: 65, none: 35 }, fist: { fist: 96, none: 4 },
+    one: { pointing: 99, none: 1 }, palm: { openPalm: 79, none: 21 }, stop: { openPalm: 3, none: 97 },
+    peace: { none: 97, fist: 3 }, no_gesture: { none: 100 - ngFire, fist: ngFire },
   });
   const run = (c) => checkThresholds({ conf: c, ...score(c) }, t);
-  assert.deepEqual(run(conf(85, 57)), []);
-  assert.ok(run(conf(80, 57))[0].startsWith("recall thumbsUp"));
-  assert.ok(run(conf(85, 60))[0].startsWith("false trigger noGesture"));
+  assert.deepEqual(run(conf(96, 53)), []);
+  assert.ok(run(conf(90, 53))[0].startsWith("recall thumbsUp"));
+  assert.ok(run(conf(96, 60))[0].startsWith("false trigger noGesture"));
 });
