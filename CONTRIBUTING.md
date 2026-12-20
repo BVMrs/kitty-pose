@@ -47,7 +47,9 @@ Follow the existing history (`git log --format='%s%n%b'`):
 3. CI must be green, and the owner must approve. CI has two jobs in `.github/workflows/test.yml`: `test` (`npm test`,
    fast) and `browser-checks`, which runs `node demo/snap-check.mjs` (the shared snap keeps the live view's window) and
    `node demo/offline-check.mjs` (the app works offline after one visit) in a Chromium-based browser. The scripts use
-   `$CHROMIUM` if set, else the first of `chromium`, `chromium-browser`, `google-chrome` on `PATH`. The job fails if either script exits 1. It downloads MediaPipe and the models (~21 MB) and takes
+   `$CHROMIUM` if set, else the first of `chromium`, `chromium-browser`, `google-chrome` on `PATH`. CI does not use that
+   lookup: its "Locate Chrome" step sets `CHROMIUM` to the runner's `google-chrome` (and fails if it is missing), because
+   the runner's `chromium` crashes headless (PR #81). The job fails if either script exits 1. It downloads MediaPipe and the models (~21 MB) and takes
    about 1-2 minutes. The job uses Node 22: the scripts need its global `WebSocket`. To run a check locally, use Node >= 22,
    set `CHROMIUM` to your Chrome binary (or have one of those on `PATH`), and run the script with node.
 4. PRs are **squash merged**, so the PR title becomes the commit subject. Write it in the commit style above.

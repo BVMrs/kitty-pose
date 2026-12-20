@@ -20,10 +20,10 @@
 // fingers down, and openPalm legitimately fires on it (4.9 %). The headline number therefore no longer equals
 // the lab note's 5.5 %.
 //
-// Prediction for one hand: the first of GESTURES that handFeatures([hand], null) fires, else "none".
+// Prediction for one hand: the first of GESTURES that handFeatures([hand], null, aspect) fires, else "none".
 // Hands without 21 landmarks (MediaPipe failed on them) are skipped and counted.
 //
-// Usage: node demo/eval-hagrid.js [--split val|test] [--dir DIR] [--json] [--check [FILE]]
+// Usage: node demo/eval-hagrid.js [--split val|test] [--dir DIR] [--json] [--aspect W/H] [--check [FILE]]
 //   --check exits 1 when a per-class recall falls more than 0.01 below, or a false-trigger rate rises more than
 //   0.005 above, the stored baseline in demo/thresholds.json (owner decision, issue #97).
 //   DIR defaults to <fetch-hagrid dest>/annotations/<split> (test by default; tune on val; fetch val with fetch-hagrid.mjs --split val; $HAGRID_DIR or ~/.cache/agent-data/kitty-pose/hagrid-v2).
@@ -58,6 +58,7 @@ export const AMBIGUOUS = {
 export const SAME_POSE = ["dislike", "point", "mute", "stop_inverted"];
 export const NONE = ["four", "little_finger", "middle_finger", "ok", "peace", "peace_inverted", "rock", "three", "three2",
   "three3", "three_gun", "two_up", "two_up_inverted"];
+export const BAND = [["9:16", 9 / 16], ["1:1", 1], ["16:9", 16 / 9]];
 export const NO_GESTURE = "no_gesture";
 export const ALL_CLASSES = [...Object.keys(MAPPED), ...Object.keys(AMBIGUOUS), ...NONE, NO_GESTURE].sort();
 
@@ -69,14 +70,18 @@ export function groupOf(cls) {
   return null;
 }
 
-export function predict(hand) {
-  const f = handFeatures([hand], null);
+// aspect = image width / height. HaGRID landmarks are normalised per axis, so distances need it (memes.js).
+export function predict(hand, aspect) {
+  const f = handFeatures([hand], null, aspect);
   return GESTURES.find((g) => f[g]) || "none";
 }
 
 // Confusion counts {class: {prediction: n}} from one parsed annotation file (HaGRIDv2 format:
 // {id: {labels: [...], hand_landmarks: [[[x, y] x21] | [], ...]}}). Only boxes labelled with the file's class count.
-export function countFile(cls, json, conf = {}, skip = { noLandmarks: 0 }) {
+// opts.sizes {id: [width, height]}: aspect per image; a hand whose image has no size is counted in skip.noSize,
+// never as aspect 1. Without sizes every hand is scored at opts.aspect (default 1, i.e. assumed square).
+export function countFile(cls, json, conf = {}, skip = { noLandmarks: 0, noSize: 0 }, opts = {}) {
+  skip.noSize ||= 0;
   const by = (skip.byClass ||= {}), c0 = (by[cls] ||= { skipped: 0, total: 0 });
   for (const id in json) {
     const e = json[id], L = e.hand_landmarks || [];
@@ -85,7 +90,13 @@ export function countFile(cls, json, conf = {}, skip = { noLandmarks: 0 }) {
       c0.total++;
       const h = L[i];
       if (!Array.isArray(h) || h.length !== 21) { skip.noLandmarks++; c0.skipped++; return; }
-      const p = predict(h.map(([x, y]) => ({ x, y })));
+      let aspect = opts.aspect ?? 1;
+      if (opts.sizes) {
+        const [w, hh] = opts.sizes[id] || [];
+        if (!(w > 0 && hh > 0)) { skip.noSize++; return; }
+        aspect = w / hh;
+      }
+      const p = predict(h.map(([x, y]) => ({ x, y })), aspect);
       const row = (conf[cls] ||= {});
       row[p] = (row[p] || 0) + 1;
     });
@@ -141,12 +152,13 @@ export function score(conf, byClass = {}) {
   };
 }
 
-export function evaluateDir(dir) {
-  const conf = {}, skip = { noLandmarks: 0 };
+export function evaluateDir(dir, opts = {}) {
+  const conf = {}, skip = { noLandmarks: 0, noSize: 0 };
   const files = readdirSync(dir).filter((f) => f.endsWith(".json")).sort();
-  for (const fn of files) countFile(fn.slice(0, -5), JSON.parse(readFileSync(join(dir, fn), "utf8")), conf, skip);
+  for (const fn of files) countFile(fn.slice(0, -5), JSON.parse(readFileSync(join(dir, fn), "utf8")), conf, skip, opts);
   const missing = ALL_CLASSES.filter((c) => !files.includes(`${c}.json`));
-  return { dir, files: files.length, missing, skipped: skip.noLandmarks, conf, ...score(conf, skip.byClass) };
+  return { dir, files: files.length, missing, skipped: skip.noLandmarks, noSize: skip.noSize,
+    sizeSource: opts.sizes ? opts.sizesSource || "sizes" : `assumed aspect ${opts.aspect ?? 1}`, conf, ...score(conf, skip.byClass) };
 }
 
 const pct = (x) => (Number.isNaN(x) ? "  n/a" : `${(100 * x).toFixed(1).padStart(5)} %`);
@@ -157,6 +169,7 @@ export function formatReport(r) {
   out.push(`HaGRIDv2 test split: ${r.dir}`);
   out.push(`${r.files} class files, ${r.skipped} hands skipped (no 21 landmarks)` +
     (r.missing.length ? `, MISSING: ${r.missing.join(", ")}` : ""));
+  out.push(`image sizes: ${r.sizeSource}; ${r.noSize || 0} hands had no known size (not scored)`);
   out.push("Recall is conditional on HaGRID's own MediaPipe landmarks existing for the hand (skipped hands are not scored),");
   out.push("so it is not end-to-end recall; skipped/total per class is listed below.");
   out.push("", "Mapped gestures (precision counts fires on every other class, look-alikes included)");
@@ -212,23 +225,42 @@ export function checkThresholds(r, t) {
 }
 
 export function main(argv) {
-  let dir = null, split = "test", json = false, check = null;
+  let dir = null, split = "test", json = false, check = null, sizesFile = join(defaultDest(), "sizes.json"), aspect = null;
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--dir") dir = argv[++i];
     else if (argv[i] === "--split") split = argv[++i];
     else if (argv[i] === "--json") json = true;
+    else if (argv[i] === "--sizes") sizesFile = argv[++i];
+    else if (argv[i] === "--aspect") { aspect = Number(argv[++i]); if (!(aspect > 0)) { console.error("--aspect needs a positive number (width/height)"); return 2; } }
     else if (argv[i] === "--check") check = argv[i + 1] && !argv[i + 1].startsWith("--") ? argv[++i] : THRESHOLDS;
-    else { console.error(`unknown option ${argv[i]}\nusage: node demo/eval-hagrid.js [--split val|test] [--dir DIR] [--json] [--check [FILE]]`); return 2; }
+    else { console.error(`unknown option ${argv[i]}\nusage: node demo/eval-hagrid.js [--split val|test] [--dir DIR] [--sizes sizes.json] [--aspect W/H] [--json] [--check [FILE]]`); return 2; }
   }
   if (!["val", "test"].includes(split)) { console.error(`unknown split ${split}`); return 2; }
   dir ||= join(defaultDest(), "annotations", split);
   if (!existsSync(dir)) { console.error(`no HaGRID annotations in ${dir}; run: node demo/fetch-hagrid.mjs`); return 1; }
-  const r = evaluateDir(dir);
-  if (json) { const { conf, ...rest } = r; console.log(JSON.stringify({ ...rest, confusion: conf }, null, 1)); }
-  else console.log(formatReport(r));
-  const empty = Object.entries(r.gestures).filter(([, s]) => !s.n).map(([g]) => g);
-  if (empty.length) { console.error(`no scored hands for mapped gesture(s): ${empty.join(", ")}`); return 1; }
+  // With sizes.json ({id: [w, h]}) every hand gets its image's aspect. Without it the true aspect is unknown, so
+  // report the band of plausible frames (portrait 9:16, square, landscape 16:9) instead of one number.
+  const runs = [];
+  // the stored baseline was measured at aspect 0.75 (dominant source shape, #94): --check without sizes or --aspect uses it
+  if (check && !aspect && !existsSync(sizesFile)) aspect = 0.75;
+  if (aspect) {
+    runs.push(evaluateDir(dir, { aspect }));
+  } else if (existsSync(sizesFile)) {
+    runs.push(evaluateDir(dir, { sizes: JSON.parse(readFileSync(sizesFile, "utf8")), sizesSource: sizesFile }));
+  } else {
+    for (const [name, aspect] of BAND) runs.push({ name, ...evaluateDir(dir, { aspect }) });
+  }
+  if (json) console.log(JSON.stringify(runs.map(({ conf, ...rest }) => ({ ...rest, confusion: conf })), null, 1));
+  else for (const r of runs) {
+    if (r.name) console.log(`=== assumed aspect ${r.name} (no sizes.json at ${sizesFile}: true image sizes unknown) ===`);
+    console.log(formatReport(r) + "\n");
+  }
+  for (const r of runs) {
+    const empty = Object.entries(r.gestures).filter(([, s]) => !s.n).map(([g]) => g);
+    if (empty.length) { console.error(`no scored hands for mapped gesture(s): ${empty.join(", ")}`); return 1; }
+  }
   if (check) {
+    const r = runs[0];
     const fails = checkThresholds(r, JSON.parse(readFileSync(check, "utf8")));
     for (const f of fails) console.error(`FAIL ${f}`);
     console.error(fails.length ? `check: ${fails.length} regression(s) against ${check}` : `check: ok against ${check}`);
