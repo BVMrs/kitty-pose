@@ -1,0 +1,40 @@
+┌─────────┬────────────────────────────────────────────────┬────────┬───────────────┬──────┬──────┐
+│ (index) │ path                                           │ status │ cc            │ etag │ lm   │
+├─────────┼────────────────────────────────────────────────┼────────┼───────────────┼──────┼──────┤
+│ 0       │ './'                                           │ 200    │ 'max-age=600' │ true │ true │
+│ 1       │ 'index.html'                                   │ 200    │ 'max-age=600' │ true │ true │
+│ 2       │ 'style.css'                                    │ 200    │ 'max-age=600' │ true │ true │
+│ 3       │ 'app.js'                                       │ 200    │ 'max-age=600' │ true │ true │
+│ 4       │ 'memes.js'                                     │ 200    │ 'max-age=600' │ true │ true │
+│ 5       │ 'cats.js'                                      │ 200    │ 'max-age=600' │ true │ true │
+│ 6       │ 'crop.js'                                      │ 200    │ 'max-age=600' │ true │ true │
+│ 7       │ 'manifest.webmanifest'                         │ 200    │ 'max-age=600' │ true │ true │
+│ 8       │ 'icon.svg'                                     │ 200    │ 'max-age=600' │ true │ true │
+│ 9       │ 'assets/pop.jpg'                               │ 200    │ 'max-age=600' │ true │ true │
+│ 10      │ 'assets/shocked.jpg'                           │ 200    │ 'max-age=600' │ true │ true │
+│ 11      │ 'assets/close-stare.jpg'                       │ 200    │ 'max-age=600' │ true │ true │
+│ 12      │ 'assets/hiss.jpg'                              │ 200    │ 'max-age=600' │ true │ true │
+│ 13      │ 'assets/crying.jpg'                            │ 200    │ 'max-age=600' │ true │ true │
+│ 14      │ 'assets/smile.jpg'                             │ 200    │ 'max-age=600' │ true │ true │
+│ 15      │ 'assets/smug.jpg'                              │ 200    │ 'max-age=600' │ true │ true │
+│ 16      │ 'assets/side-eye.jpg'                          │ 200    │ 'max-age=600' │ true │ true │
+│ 17      │ 'assets/lookaway.jpg'                          │ 200    │ 'max-age=600' │ true │ true │
+│ 18      │ 'assets/think.jpg'                             │ 200    │ 'max-age=600' │ true │ true │
+│ 19      │ 'assets/laugh-point.gif'                       │ 200    │ 'max-age=600' │ true │ true │
+│ 20      │ 'assets/point.jpg'                             │ 200    │ 'max-age=600' │ true │ true │
+│ 21      │ 'assets/fistbump.jpg'                          │ 200    │ 'max-age=600' │ true │ true │
+│ 22      │ 'assets/angry-fist.jpg'                        │ 200    │ 'max-age=600' │ true │ true │
+│ 23      │ 'assets/shaka.jpg'                             │ 200    │ 'max-age=600' │ true │ true │
+│ 24      │ 'assets/wizard.jpg'                            │ 200    │ 'max-age=600' │ true │ true │
+│ 25      │ 'assets/stare.jpg'                             │ 200    │ 'max-age=600' │ true │ true │
+│ 26      │ 'vendor/vision_bundle.mjs'                     │ 200    │ 'max-age=600' │ true │ true │
+│ 27      │ 'vendor/wasm/vision_wasm_internal.js'          │ 200    │ 'max-age=600' │ true │ true │
+│ 28      │ 'vendor/wasm/vision_wasm_internal.wasm'        │ 200    │ 'max-age=600' │ true │ true │
+│ 29      │ 'vendor/wasm/vision_wasm_nosimd_internal.js'   │ 200    │ 'max-age=600' │ true │ true │
+│ 30      │ 'vendor/wasm/vision_wasm_nosimd_internal.wasm' │ 200    │ 'max-age=600' │ true │ true │
+│ 31      │ 'vendor/models/face_landmarker.task'           │ 200    │ 'max-age=600' │ true │ true │
+│ 32      │ 'vendor/models/hand_landmarker.task'           │ 200    │ 'max-age=600' │ true │ true │
+│ 33      │ 'vendor/fonts/anton-latin.woff2'               │ 200    │ 'max-age=600' │ true │ true │
+│ 34      │ 'vendor/fonts/inter-latin.woff2'               │ 200    │ 'max-age=600' │ true │ true │
+└─────────┴────────────────────────────────────────────────┴────────┴───────────────┴──────┴──────┘
+distinct cache-control: [ 'max-age=600' ]

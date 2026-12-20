@@ -1,0 +1,15 @@
+┌─────────┬──────────┬───────────────────────────────────────┬────────────────────────────┐
+│ (index) │ mean gap │ first post-deploy visit runs old code │ mean extra wait if old (s) │
+├─────────┼──────────┼───────────────────────────────────────┼────────────────────────────┤
+│ 0       │ '2 min'  │ '66.9 %'                              │ 254                        │
+│ 1       │ '5 min'  │ '37.9 %'                              │ 228                        │
+│ 2       │ '10 min' │ '18.3 %'                              │ 217                        │
+│ 3       │ '30 min' │ '3.7 %'                               │ 205                        │
+│ 4       │ '1 h'    │ '1.1 %'                               │ 203                        │
+│ 5       │ '1 day'  │ '0.0 %'                               │ 223                        │
+└─────────┴──────────┴───────────────────────────────────────┴────────────────────────────┘
+owner: load, deploy, reload 60 s after the load -> OLD code (and new V cache filled with old bytes)
+owner: load, deploy, reload 180 s after the load -> OLD code (and new V cache filled with old bytes)
+owner: load, deploy, reload 300 s after the load -> OLD code (and new V cache filled with old bytes)
+owner: load, deploy, reload 540 s after the load -> OLD code (and new V cache filled with old bytes)
+owner: load, deploy, reload 660 s after the load -> new code
