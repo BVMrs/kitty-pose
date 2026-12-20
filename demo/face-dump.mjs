@@ -12,6 +12,8 @@
 //
 // Usage:
 //   node demo/face-dump.mjs CLIP [--labels FILE] [--out FILE] [--lead S] [--tail S] [--width PX] [--fps N]
+//   --all-landmarks keeps all 478 face landmarks instead of the 7 the app reads (big dump; for demo/face-scan.mjs;
+//   the regression test accepts it, since it only needs LANDMARKS to be a subset).
 //   node demo/face-dump.mjs --clips demo/face-clips.json [--out-dir DIR] [--gz]
 //                                       every clip in the manifest (see fetch-face-clips.mjs); the committed
 //                                       fixtures are made with --out-dir test/fixtures/face --gz
@@ -32,7 +34,7 @@ import { tmpdir } from "node:os";
 import { basename, dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
-import { BITS, BLOCK, FORMAT, LANDMARKS, cacheDir, checkSegments, dumpsDir, decodeIndex, replay, stampFrame } from "./face-trace.js";
+import { ALL_LANDMARKS, BITS, BLOCK, FORMAT, LANDMARKS, cacheDir, checkSegments, dumpsDir, decodeIndex, replay, stampFrame } from "./face-trace.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -125,8 +127,8 @@ async function evaluate(c, expression) {
 }
 
 // Runs in the page before app.js. Records, per detected frame, the barcode bits and the detector outputs.
-const hookSource = (w) => `(() => {
-  const LM = ${JSON.stringify(LANDMARKS)}, BITS = ${BITS}, BLOCK = ${BLOCK}, W = ${w};
+const hookSource = (w, lms = LANDMARKS) => `(() => {
+  const LM = ${JSON.stringify(lms)}, BITS = ${BITS}, BLOCK = ${BLOCK}, W = ${w};
   const kt = window.__kt = { frames: [], names: null };
   let cx;
   globalThis.kittyTrace = (fr, hr, current, now) => {
@@ -147,7 +149,7 @@ const hookSource = (w) => `(() => {
 
 export { cacheDir, cdp, dumpsDir, evaluate, findExe, serve };   // serve/cdp/evaluate/findExe: also demo/offline-check.mjs
 
-export async function dumpClip(clip, { labels, out, lead = 2, tail = 2, width = 640, fps = 30, slow = 10, digits = 4, timeout, log = console.error } = {}) {
+export async function dumpClip(clip, { labels, out, lead = 2, tail = 2, width = 640, fps = 30, slow = 10, digits = 4, timeout, allLandmarks = false, log = console.error } = {}) {
   const ffmpeg = findExe("FFMPEG", ["ffmpeg"]);
   const chromium = findExe("CHROMIUM", ["chromium", "chromium-browser", "google-chrome"]);
   const tmp = mkdtempSync(join(tmpdir(), "kitty-face-"));
@@ -183,7 +185,7 @@ export async function dumpClip(clip, { labels, out, lead = 2, tail = 2, width = 
     });
     await Promise.all(["Runtime.enable", "Network.enable", "Page.enable"].map((m) => c.send(m)));
     await c.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 3, mobile: true });
-    await c.send("Page.addScriptToEvaluateOnNewDocument", { source: hookSource(v.w) });
+    await c.send("Page.addScriptToEvaluateOnNewDocument", { source: hookSource(v.w, allLandmarks ? ALL_LANDMARKS : LANDMARKS) });
     await c.send("Page.navigate", { url });
 
     // Start the camera once both models are downloaded, so the lead-in covers model start-up.
@@ -231,7 +233,7 @@ export async function dumpClip(clip, { labels, out, lead = 2, tail = 2, width = 
       clip: { name: basename(clip).replace(/\.[^.]+$/, ""), sha256: createHash("sha256").update(readFileSync(clip)).digest("hex"),
         width: v.w, height: v.h, fps, slow, frames: v.frames, lead, tail: tail, video: [frames[0].vw, frames[0].vh] },
       source: labelSet.source,
-      landmarks: LANDMARKS, blendshapes: names,
+      landmarks: allLandmarks ? ALL_LANDMARKS : LANDMARKS, blendshapes: names,
       segments: labelSet.segments || [],
       run: { date: new Date().toISOString().slice(0, 10), seconds: +((Date.now() - t0) / 1000).toFixed(1), detected: frames.length,
         unreadable: bad, errors, hosts: [...hosts].sort(), posts },
@@ -292,10 +294,11 @@ async function main(argv) {
     else if (a === "--out") opt.out = argv[++i];
     else if (a === "--out-dir") outDir = argv[++i];
     else if (a === "--gz") gz = true;
+    else if (a === "--all-landmarks") opt.allLandmarks = true;
     else if (["--lead", "--tail", "--width", "--fps", "--slow", "--digits", "--timeout"].includes(a)) opt[a.slice(2)] = +argv[++i];
     else if (!a.startsWith("--") && !clip) clip = a;
     else {
-      console.error("usage: node demo/face-dump.mjs CLIP [--labels FILE] [--out FILE] [--lead S] [--tail S] [--width PX] [--fps N] [--slow N] [--digits N]\n" +
+      console.error("usage: node demo/face-dump.mjs CLIP [--labels FILE] [--out FILE] [--lead S] [--tail S] [--width PX] [--fps N] [--slow N] [--digits N] [--all-landmarks]\n" +
         "       node demo/face-dump.mjs --clips demo/face-clips.json [--out-dir DIR] [--gz]");
       return 2;
     }

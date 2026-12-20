@@ -21,7 +21,7 @@ gesture, and how often do they fire on hands that should trigger nothing? It run
 ## How to run it
 ```sh
 node demo/fetch-hagrid.mjs     # ~105 MB download (594 MB on disk) into ~/.cache/agent-data/kitty-pose/hagrid-v2
-node demo/eval-hagrid.js       # ~12 s, one CPU core, no GPU; --json for machine-readable output, --dir DIR
+node demo/eval-hagrid.js       # ~20 s (3 passes), one CPU core, no GPU; --json, --dir DIR, --sizes sizes.json
 node demo/eval-hagrid.js --check   # exit 1 if recall or false triggers regress past demo/thresholds.json (D-29)
 ```
 
@@ -36,12 +36,20 @@ node demo/eval-hagrid.js --check   # exit 1 if recall or false triggers regress 
 Options of the fetch: `--split test|val`, `--dest DIR` (or `$HAGRID_DIR`), `--url URL`, `--expect SHA256`, `--no-verify`. With the
 cache already matching, nothing is downloaded. Needs only Node and network for the first fetch.
 
+## Sample results
+**Aspect handling (#94).** HaGRID landmarks are normalised per axis, so `handFeatures()` needs the image's
+width/height (the app passes `videoWidth/videoHeight`). The annotations carry no image size, so without a
+`sizes.json` (`{ "<id>": [w, h] }`, in the dataset dir or `--sizes FILE`) the eval runs three times, assuming 9:16,
+1:1 and 16:9, and prints the band. With sizes, each hand is scored at its image's aspect and hands with no known size
+are counted separately (never as aspect 1); the report names the size source. Numbers published before 2026-12-06
+(thumbsUp recall 0.849, false triggers 5.1 %) assumed square images and are only the 1:1 column below.
+
 ## Geometry: before and after
 HaGRID landmarks are normalised per axis, and 72 % of the images are 3:4 portrait, so scoring them as a square image
-squeezes every hand (#94). `handFeatures(hands, face, aspect)` already scales x by the aspect; the eval now passes one.
+squeezes every hand (#94). `handFeatures(hands, face, aspect)` already scales x by the aspect; the eval passes one.
 Same rules (`memes.js` at `4279de1`), same test split, recall per HaGRID class:
 
-| class → gesture | `--aspect 1` (old eval) | `--aspect 0.75` (default) |
+| class → gesture | `--aspect 1` (old eval) | `--aspect 0.75` |
 |---|---|---|
 | like → thumbsUp | 0.849 | 0.960 |
 | call → shaka | 0.537 | 0.645 |
@@ -56,49 +64,27 @@ This is not yet the before/after of tuned rules: the "tuned" column needs M3 (#1
 `node demo/eval-hagrid.js --check` to compare against `demo/thresholds.json` (exit 1 and the violated bounds on a
 regression). Measured 2026-12-06, commit `4279de1` plus this change, 10 s.
 
-## Sample results (old, aspect 1)
-Run 2026-11-29, commit `9ffefaa`, HaGRIDv2 test split (sha256 `5ce00cd2…6012`); output trimmed:
+Run 2026-12-06, HaGRIDv2 test split (sha256 `5ce00cd2…6012`), 24,772 hands skipped (no 21 landmarks), 0 with unknown size
+(aspect assumed); recall:
 
-```
-$ node demo/fetch-hagrid.mjs
-up to date: ~/.cache/agent-data/kitty-pose/hagrid-v2 (sha256 5ce00cd2609e1829…95986012)
-$ node demo/eval-hagrid.js
-34 class files, 24772 hands skipped (no 21 landmarks)
-gesture    HaGRID class     n      recall  precision
-thumbsUp   like           4940   0.849   0.838
-shaka      call           4936   0.537   0.640
-fist       fist           4877   0.945   0.196
-pointing   one            4943   0.989   0.154
-openPalm   palm+stop      9970   0.503   0.235
+| gesture | class | n | 9:16 | 1:1 | 16:9 |
+|---|---|---|---|---|---|
+| thumbsUp | like | 4940 | 0.985 | 0.849 | 0.222 |
+| shaka | call | 4936 | 0.725 | 0.537 | 0.311 |
+| fist | fist | 4877 | 0.967 | 0.945 | 0.940 |
+| pointing | one | 4943 | 0.990 | 0.989 | 0.978 |
+| openPalm | palm+stop | 9970 | 0.288 | 0.503 | 0.680 |
 
-class          gesture     n      recall  skipped/total
-palm           openPalm     4991   0.901   9/5000
-stop           openPalm     4979   0.104   21/5000
-(likewise like 0.849, call 0.537, fist 0.945, one 0.989)
-Classes where MediaPipe missed >= 25 % of hands: timeout 51 %, hand_heart2 47 %, holy 41 %, xsign 40 %, take_picture 29 %
-
-distinct gestures (13 classes)      5.1 %  (3251 of 64290)
-no_gesture                         56.8 %  (345 of 607)
-both together                       5.5 %  (3596 of 64897)
-all unmapped incl. look-alikes     43.3 %  (63349 of 146205)
-distinct, worst: four 42.8 %, little_finger 10.5 %, ok 6.6 %, middle_finger 1.9 %
-```
-How to read it: *recall* = of the hands in the mapped class, the share that fired the right gesture (thumbs up is
-good, shaka misses about half, and the pooled openPalm 0.503 is `palm` 0.901 plus `stop` 0.104: `stop`, a flat hand
-with the thumb against the palm, is not detected). *Precision* = of the hands that fired this gesture, the share from the
-mapped class; it counts fires on every other class, look-alikes included, so it is low for fist and pointing
-(many HaGRID classes are fist- or point-like hands). Recall is conditional on HaGRID's MediaPipe landmarks existing (skipped/total is printed per class; some classes
-lose 30-50 % of hands), not end-to-end. There are three false-trigger rates, none "the" number: 5.1 % on 13 distinct
-classes, 56.8 % on `no_gesture` (the resting hand: the one that decides whether the cat flickers) and 43.3 % on all
-non-mapped classes (the charter's literal definition). Look-alikes are split into same-pose-to-a-user (dislike,
-point, mute, stop_inverted) and only-same-to-the-rule (the rest, the "known false triggers"). The 5.1 % is
-dominated by `four` (42.8 %: four fingers up is an open palm minus the thumb). The same numbers as the 2026-11-22
-run in [../DEMO.md](../DEMO.md), as expected: the code did not change.
+False triggers on 13 distinct classes: 0.8 % (496 of 64,290) at 9:16, 5.1 % (3,251) at 1:1, 9.6 % (6,150) at 16:9.
+How to read it: *recall* = of the hands in the mapped class, the share that fired the right gesture. Thumbs up swings
+from 0.22 to 0.99 with the assumed aspect, so no one number is trustworthy until the real sizes are used. Precision
+(in the full output) counts fires on every other class, look-alikes included, so it is low for fist and pointing.
 
 ## Limits and next steps
+- True image sizes are not fetched yet (follow-up: Range-read JPEG headers into `sizes.json`).
 - `--check` thresholds are ratchet floors at the baseline, not the owner's bars (≥ 0.85 recall, ≤ 10 % / 25 % false
   triggers, proposed in #97). No tuned rules yet: stop (0.03), call (0.64) and the resting hand (53 %) are the worst.
-- The annotations hold no image size, so every hand is scored at one assumed aspect (0.75). Exact per-image sizes
+- The annotations hold no image size, so without `sizes.json` hands are scored at an assumed aspect (the band, or one value via `--aspect`). Exact per-image sizes
   (JPEG headers read by HTTP Range from the class zips) would remove the assumption; see the lab note
   `2026-12-03-eval-aspect` on `agents/lab`: true aspect gives like .977 / call .621 / palm .490 on the mapped hands.
 - HaGRID hands are shot from a distance at varied angles, not a selfie camera held at arm's length; the app's real

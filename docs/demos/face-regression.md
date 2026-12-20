@@ -72,3 +72,12 @@ on machine speed; the segment results are the same.
   accuracy number across subjects.
 - Replay is deterministic but the dump is machine-dependent (CPU delegate vs the phone's GPU delegate).
 - Not run on an iPhone.
+
+## Feature scan (`--all-landmarks`, `face-scan.mjs`)
+`node demo/face-dump.mjs CLIP --all-landmarks --out DIR/x.dump.json` keeps all 478 face landmarks (the regression test
+accepts it: it only needs the landmarks the app reads). `node demo/face-scan.mjs DIR [--sad REGEX] [--neutral REGEX]`
+then prints, per blendshape and per landmark-geometry feature (mouth-corner drop, inner-brow raise, brow gap, ...,
+all divided by cheek width), the AUC of the clips matching `--sad` (default "sad") against all other clips, and a
+per-frame threshold check: the threshold is the most extreme value on the `--neutral` clips (default "neutral"), and
+the report gives the share of sad frames beyond it. Run on the committed fixtures (blendshapes only):
+`node demo/face-scan.mjs test/fixtures/face --sad fear --neutral anger` ranks eyeSquintRight first (AUC 0.977).

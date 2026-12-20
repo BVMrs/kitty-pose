@@ -88,7 +88,7 @@ for (const { path, dump } of dumps) {
   const winners = replay(dump);
   test(`${name}: dump is complete`, () => {
     assert.equal(dump.format, FORMAT);
-    assert.deepEqual(dump.landmarks, LANDMARKS);
+    assert.deepEqual(LANDMARKS.filter((i) => !dump.landmarks.includes(i)), [], "dump keeps every landmark the app reads (a superset, e.g. --all-landmarks, is fine)");
     assert.ok(dump.blendshapes.includes("jawOpen") && dump.blendshapes.length === 52, "52 MediaPipe blendshapes");
     assert.ok(dump.frames.length > 0 && dump.frames.every((f, k) => k === 0 || f.t > dump.frames[k - 1].t), "frames in clip order");
   });

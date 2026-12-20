@@ -12,6 +12,8 @@ export const FORMAT = "kitty-face-dump/1";
 // Face landmarks memes.js reads: 1 nose tip, 10 forehead top, 33/263 eye corners, 152 chin, 234/454 cheek edges.
 // test/face-regression.test.js checks that faceFeatures()/handFeatures() read nothing else.
 export const LANDMARKS = [1, 10, 33, 152, 234, 263, 454];
+// face-dump --all-landmarks keeps the whole FaceLandmarker mesh (468 points + 10 iris points), for demo/face-scan.mjs.
+export const ALL_LANDMARKS = Array.from({ length: 478 }, (_, i) => i);
 
 // ---------- frame index barcode ----------
 // The fake camera loops the clip and drops frames while MediaPipe is busy, so each frame carries its own index:
