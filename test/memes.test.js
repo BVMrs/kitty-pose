@@ -209,3 +209,15 @@ test("GAP_MS boundary: a 2000 ms step keeps EMA and switches, a 2001 ms step cle
   assert.equal(drop.changed, false, "pending is cleared each 2001 ms step, so no switch");
   assert.equal(drop.c.current, "stare");
 });
+
+test("a duplicated palm is one palm (stop), two separated palms are wizard", () => {
+  const open = [1, 1, 1, 1, 1];
+  const dup = handFeatures([hand(open), hand(open, { x: 0.51, y: 0.8 })], face);
+  assert.equal(dup.twoPalms, 0);
+  assert.equal(dup.openPalm, 1);
+  const two = handFeatures([hand(open, { x: 0.3, y: 0.8 }), hand(open, { x: 0.7, y: 0.8 })], face);
+  assert.equal(two.twoPalms, 1);
+  const up = (x) => hand(open, { x, y: 0.25 });
+  assert.equal(handFeatures([up(0.5), up(0.51)], face).handsUp, 0);
+  assert.equal(handFeatures([up(0.3), up(0.7)], face).handsUp, 1);
+});
