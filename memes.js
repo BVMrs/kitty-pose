@@ -111,6 +111,8 @@ export function handFeatures(hands, face, aspect = 1) {
   aspect = okAspect(aspect);
   hands = Array.isArray(hands) ? hands.filter(validHand) : [];   // drop short / holey / NaN hands
   const d = dist(aspect);
+  // The tracker can report one hand twice; drop a hand whose wrist is within ~0.3x hand size of an earlier one.
+  hands = hands.filter((h, i) => !hands.slice(0, i).some((e) => d(h[0], e[0]) < 0.3 * d(e[0], e[9])));
   const out = { thumbsUp: 0, pointing: 0, openPalm: 0, twoPalms: 0, fist: 0, shaka: 0, handAtChin: 0, handsUp: 0, anyHand: hands.length ? 1 : 0 };
   const chin = okPt(face?.[152]) ? face[152] : null, top = okPt(face?.[10]) ? face[10] : null;
   let up = 0, palms = 0;

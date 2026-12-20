@@ -68,11 +68,12 @@ function makeEnv({ timeScale = 0.01 } = {}) {
     let p; const pending = [];
     handlers.fetch({ request: { url, method: "GET", mode }, respondWith: (x) => (p = x), waitUntil: (x) => pending.push(x) });
     if (!p) return { handled: false };
-    try { const r = await p; await Promise.all(pending); return { handled: true, status: r.status, res: r }; }
+    try { const r = await p; if (!net.stall) await Promise.all(pending);   // stalled fetch: event stays open by design
+      return { handled: true, status: r.status, res: r }; }
     catch (e) { return { handled: true, error: String(e.message) }; }
   };
   const cached = () => [...(store.get(V) ?? new Map()).keys()];
-  return { net, store, caches, fire, request, cached };
+  return { net, store, caches, fire, request, cached, handlers };
 }
 
 const visit = async (env) => {
@@ -143,6 +144,24 @@ test("own files: network first, cached copy after the timeout on a stalled netwo
   assert.equal(s.status, 200);
   assert.ok(Date.now() - t0 < 1000, "fell back to the cache after the (scaled) 3 s timeout");
   assert.equal((await env.request(ORIGIN + "/?cpu", "navigate")).status, 200, "navigation with a query string uses ./");
+});
+
+test("slow network: the late response is still stored (waitUntil called up front, not after the timeout fallback)", async () => {
+  const env = makeEnv();
+  await env.fire("install"); await env.fire("activate");
+  const url = ORIGIN + "/memes.js";
+  let release;
+  env.net.fetch = () => new Promise((r) => { release = () => r({ url, status: 200, ok: true, from: "late", clone() { return { ...this }; } }); });
+  // like a browser: waitUntil throws once respondWith has settled and nothing else keeps the event alive
+  const lifetime = []; let p, alive = true;
+  env.handlers.fetch({ request: { url, method: "GET", mode: "cors" },
+    respondWith: (x) => { p = x; x.then(() => { alive = lifetime.length > 0; }); },
+    waitUntil: (x) => { if (!alive) throw new Error("InvalidStateError"); lifetime.push(x); } });
+  assert.equal((await p).from, "net", "timeout fallback serves the precached copy");
+  release();
+  await Promise.all(lifetime);
+  const c = await env.caches.open(V);
+  assert.equal((await c.match(url)).from, "late", "the slow response replaced the cached copy");
 });
 
 test("activate deletes the previous version's cache", async () => {
