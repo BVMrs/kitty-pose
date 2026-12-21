@@ -1,0 +1,40 @@
+images 1100, with hand 993, with 2 hands 175
+r pct 0/5/25/50/75/100: 1.866 / 4.277 / 6.922 / 7.891 / 8.815 / 13.722
+s pct 0/5/25/50/75/100: 1.523 / 3.298 / 8.385 / 9.421 / 10.446 / 15.317
+pairs with r<.3: 0  s<.03: 0  s<.05: 0  s<.1: 0
+same handedness label in pair: 15 of 175 ; among r<.3: 0 / 0
+
+closest 15 pairs (cls r s sameLabel scores):
+call 070.jpg 2.935 1.523 false Right0.97 Left0.97
+ok 037.jpg 3.389 2.350 false Left0.99 Right0.99
+call 046.jpg 3.942 2.560 false Left0.96 Right0.98
+palm 059.jpg 2.626 2.953 false Left0.70 Right1.00
+palm 094.jpg 3.616 3.074 false Right0.96 Left0.99
+stop 098.jpg 1.866 3.179 false Right0.91 Left1.00
+one 063.jpg 4.046 3.182 false Left0.96 Right1.00
+like 038.jpg 5.229 3.199 false Right0.97 Left0.96
+stop 066.jpg 4.277 3.298 false Right1.00 Left0.91
+call 082.jpg 5.475 3.517 false Right0.99 Left1.00
+fist 037.jpg 4.630 3.522 true Left0.99 Left0.71
+ok 073.jpg 5.246 3.681 false Right0.98 Left1.00
+like 096.jpg 6.227 5.278 false Right0.99 Left0.96
+peace 068.jpg 4.047 5.383 false Left1.00 Right1.00
+like 049.jpg 4.773 5.550 false Right0.99 Left0.81
+
+histogram of s (bins .02 up to .3):
+0.00  0
+0.02  0
+0.04  0
+0.06  0
+0.08  0
+0.10  0
+0.12  0
+0.14  0
+0.16  0
+0.18  0
+0.20  0
+0.22  0
+0.24  0
+0.26  0
+0.28  0
+0.30 ############################################################################################################################################################################### 175

@@ -1,0 +1,8 @@
+[2759752:2759752:1221/053656.441168:INFO:CONSOLE:9] "I1221 13:36:56.439000 1880752 gl_context.cc:374] GL version: 3.0 (OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))), renderer: WebKit WebGL", source: http://127.0.0.1:43261/vendor/wasm/vision_wasm_internal.js (9)
+[2759752:2759752:1221/053656.443904:INFO:CONSOLE:9] "W1221 13:36:56.442000 1880752 gl_context.cc:1060] OpenGL error checking is disabled", source: http://127.0.0.1:43261/vendor/wasm/vision_wasm_internal.js (9)
+[2759752:2759752:1221/053656.445993:INFO:CONSOLE:9] "Graph successfully started running.", source: http://127.0.0.1:43261/vendor/wasm/vision_wasm_internal.js (9)
+[2759752:2759752:1221/053656.488019:INFO:CONSOLE:9] "INFO: Created TensorFlow Lite XNNPACK delegate for CPU.", source: http://127.0.0.1:43261/vendor/wasm/vision_wasm_internal.js (9)
+[2759752:2759752:1221/053656.523003:INFO:CONSOLE:9] "W1221 13:36:56.521000 1880752 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.", source: http://127.0.0.1:43261/vendor/wasm/vision_wasm_internal.js (9)
+[2759752:2759752:1221/053656.586652:INFO:CONSOLE:9] "W1221 13:36:56.586000 1880752 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.", source: http://127.0.0.1:43261/vendor/wasm/vision_wasm_internal.js (9)
+[2759752:2759752:1221/053656.818269:INFO:CONSOLE:0] "[.WebGL-0x326c02366e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)", source: http://127.0.0.1:43261/ (0)
+wrote rows.json
