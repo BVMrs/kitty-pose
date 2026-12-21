@@ -221,3 +221,21 @@ test("a duplicated palm is one palm (stop), two separated palms are wizard", () 
   assert.equal(handFeatures([up(0.5), up(0.51)], face).handsUp, 0);
   assert.equal(handFeatures([up(0.3), up(0.7)], face).handsUp, 1);
 });
+
+// Boundary of the dedupe in handFeatures: a hand whose wrist is closer than 0.3x hand size (wrist to middle MCP) to an
+// earlier one is dropped. Hand size is s * 1.0 here, so the wrist gap is 0.3 * s at the threshold. Measured on HaGRIDv2
+// (demo/dedupe-scan.mjs): touching palms ("holy") fall under it in about half the images; see docs/demos/dedupe-scan.md.
+test("dedupe boundary: wrist gap just under 0.3x hand size merges, just over keeps both palms", () => {
+  const open = [1, 1, 1, 1, 1], s = 0.1, size = s * 1.0;
+  const pair = (gap) => handFeatures([hand(open, { x: 0.4, y: 0.8 }, s), hand(open, { x: 0.4 + gap, y: 0.8 }, s)], face);
+  assert.equal(pair(0.29 * size).twoPalms, 0);   // merged into one hand
+  assert.equal(pair(0.29 * size).openPalm, 1);
+  assert.equal(pair(0.31 * size).twoPalms, 1);   // two hands
+  // symmetric: the order of the two hands does not matter
+  const rev = handFeatures([hand(open, { x: 0.4 + 0.31 * size, y: 0.8 }, s), hand(open, { x: 0.4, y: 0.8 }, s)], face);
+  assert.equal(rev.twoPalms, 1);
+  // the gap is measured at the frame's aspect: 0.2 apart in x is 0.2 * 0.5 = 0.1 frame heights at aspect 0.5
+  const near = (aspect) => handFeatures([hand(open, { x: 0.4, y: 0.8 }, s), hand(open, { x: 0.6, y: 0.8 }, s)], face, aspect).twoPalms;
+  assert.equal(near(1), 1);
+  assert.equal(near(0.1), 0);                    // 0.02 apart on screen scale = 0.2x hand size
+});
