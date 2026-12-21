@@ -1,0 +1,18 @@
+
+## test (real handFeatures, patched copy; aspect .75; recall % | false-trigger % | shaka fires on little_finger, rock, peace | fist->thumbsUp)
+variant      | thumbsUp | shaka | fist | point | palm | stop | distinct FT | no_gesture | lf->shaka | like->fist-ish
+master       | 96.0 | 64.5 | 96.0 | 99.0 | 78.9 | 3.3 | 2.5 | 53.0 | 4.4 | 96.0
+shaka2       | 96.0 | 95.8 | 96.0 | 99.0 | 78.9 | 3.3 | 3.8 | 53.0 | 21.6 | 96.0
+shaka2_tp6   | 96.0 | 95.5 | 96.0 | 99.0 | 78.9 | 3.3 | 2.2 | 53.0 | 0.9 | 96.0
+shaka2_tp8   | 96.0 | 94.7 | 96.0 | 99.0 | 78.9 | 3.3 | 2.1 | 53.0 | 0.4 | 96.0
+full6        | 97.0 | 95.5 | 95.8 | 99.0 | 78.9 | 3.3 | 2.2 | 53.0 | 0.9 | 97.0
+full8        | 97.0 | 94.7 | 95.8 | 99.0 | 78.9 | 3.3 | 2.1 | 53.0 | 0.4 | 97.0
+
+## val (real handFeatures, patched copy; aspect .75; recall % | false-trigger % | shaka fires on little_finger, rock, peace | fist->thumbsUp)
+variant      | thumbsUp | shaka | fist | point | palm | stop | distinct FT | no_gesture | lf->shaka | like->fist-ish
+master       | 95.3 | 64.9 | 97.5 | 98.8 | 73.5 | 4.3 | 2.6 | 54.5 | 5.4 | 95.3
+shaka2       | 95.3 | 97.1 | 97.5 | 98.8 | 73.5 | 4.3 | 4.2 | 55.8 | 25.6 | 95.3
+shaka2_tp6   | 95.3 | 96.7 | 97.5 | 98.8 | 73.5 | 4.3 | 2.3 | 55.8 | 1.3 | 95.3
+shaka2_tp8   | 95.3 | 95.8 | 97.5 | 98.8 | 73.5 | 4.3 | 2.2 | 55.8 | 0.4 | 95.3
+full6        | 96.1 | 96.7 | 97.3 | 98.8 | 73.5 | 4.3 | 2.3 | 55.8 | 1.3 | 96.1
+full8        | 96.1 | 95.8 | 97.3 | 98.8 | 73.5 | 4.3 | 2.2 | 55.8 | 0.4 | 96.1
