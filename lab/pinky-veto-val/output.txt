@@ -1,0 +1,22 @@
+
+## test: call 4936, little_finger 4918 (1821 users), rock 4945, unmapped 146205, users 4107
+set | call recall | little_finger | rock | all unmapped | unmapped excl lf+heart2
+master t2>.55      58.9%    6.4%    0.1%    1.0%    0.2%
+patch t2>.2        93.6%   21.5%    0.1%    1.7%    0.2%
+t2>.2 tp>0.5       93.3%    3.4%    0.1%    1.0%    0.2%
+t2>.2 tp>0.6       92.5%    1.2%    0.1%    0.8%    0.2%
+t2>.2 tp>0.7       91.3%    0.8%    0.1%    0.6%    0.2%
+t2>.2 tp>0.8       88.9%    0.4%    0.1%    0.5%    0.2%
+t2>.2 tp>0.9       85.7%    0.3%    0.0%    0.5%    0.2%
+t2>.2 tp>1         81.4%    0.2%    0.0%    0.4%    0.2%
+
+## val: call 2968, little_finger 2952 (477 users), rock 2958, unmapped 88664, users 4158
+set | call recall | little_finger | rock | all unmapped | unmapped excl lf+heart2
+master t2>.55      58.9%    8.1%    0.0%    1.0%    0.2%
+patch t2>.2        94.2%   25.6%    0.0%    1.8%    0.2%
+t2>.2 tp>0.5       93.9%    3.4%    0.0%    1.0%    0.2%
+t2>.2 tp>0.6       93.2%    1.8%    0.0%    0.8%    0.2%
+t2>.2 tp>0.7       91.7%    1.1%    0.0%    0.7%    0.2%
+t2>.2 tp>0.8       89.5%    0.5%    0.0%    0.6%    0.2%
+t2>.2 tp>0.9       86.0%    0.3%    0.0%    0.5%    0.2%
+t2>.2 tp>1         81.1%    0.3%    0.0%    0.5%    0.2%
