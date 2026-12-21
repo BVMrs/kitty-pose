@@ -8,5 +8,10 @@
   "title": "handFeatures dedupe: require same handedness label with the wrist-gap rule",
   "body": "Goal: change the duplicate-hand drop in memes.js (wrist within 0.3x hand size) to also require both hands to carry the same handedness label, passing labels from app.js.\nWhy: lab/2026-12-21-dup-video.md: the real tracker in VIDEO mode emits 1-frame ghost hands, always same label, at wrist gap .09-.30x; touching palms (left+right) are merged 53% of the time by today's rule (lab/2026-12-21-dup-vs-touch.md); a shape-distance rule would miss the ghosts.\nAcceptance: unit tests for same-label close pair (dropped) and opposite-label close pair (kept); HaGRID eval unchanged; a real palms-together clip in the M2 smoke run logs both hands kept.",
   "kind": "maintenance"
+ },
+ {
+  "title": "M3 check: little_finger→shaka on the app model's own landmarks",
+  "body": "Goal: run the vendored hand model (lab/dup-real harness) on ~100 HaGRID little_finger images and score the M3 patch (t2 .2 + tp .6). Why: m3-model shows the shaka gain on real model landmarks but the pinky-only false trigger (21.6% without the veto offline) is untestable because the v1 384p sample has no little_finger class. Acceptance: lab note with little_finger→shaka rate with and without tp on model output; veto keeps it under 3%.",
+  "kind": "maintenance"
  }
 ]
