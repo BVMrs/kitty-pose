@@ -1,0 +1,13 @@
+fast ok 015.jpg frame 15 n_hands_per_frame 121 r 0.19 sizes 0.027 0.034 Left:0.93 Left:0.93
+fast ok 015.jpg frame 20 n_hands_per_frame 122 r 0.26 sizes 0.027 0.031 Left:0.94 Left:0.81
+fast ok 015.jpg frame 21 n_hands_per_frame 221 r 0.09 sizes 0.025 0.029 Left:0.92 Left:0.97
+fast ok 015.jpg frame 23 n_hands_per_frame 12 r 0.25 sizes 0.026 0.031 Left:0.95 Left:0.75
+shake peace 000.jpg frame 5 n_hands_per_frame 121 r 0.26 sizes 0.137 0.132 Right:0.97 Right:0.87
+shake peace 000.jpg frame 13 n_hands_per_frame 121 r 0.24 sizes 0.136 0.134 Right:0.96 Right:0.83
+shake peace 000.jpg frame 15 n_hands_per_frame 121 r 0.26 sizes 0.136 0.133 Right:0.96 Right:0.78
+shake peace 000.jpg frame 17 n_hands_per_frame 121 r 0.27 sizes 0.137 0.131 Right:0.97 Right:0.87
+shake peace 000.jpg frame 19 n_hands_per_frame 121 r 0.25 sizes 0.138 0.136 Right:0.97 Right:0.79
+shake peace 024.jpg frame 18 n_hands_per_frame 121 r 0.22 sizes 0.039 0.037 Right:0.95 Right:0.95
+shake rock 006.jpg frame 12 n_hands_per_frame 221 r 0.28 sizes 0.024 0.028 Left:1 Left:0.98
+drift rock 006.jpg frame 8 n_hands_per_frame 221 r 0.30 sizes 0.024 0.024 Left:1 Left:0.99
+fast rock 006.jpg frame 18 n_hands_per_frame 121 r 0.26 sizes 0.024 0.026 Left:0.99 Left:0.94

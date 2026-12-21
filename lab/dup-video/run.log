@@ -1,0 +1,10 @@
+[1335308:1335308:1221/085726.615254:INFO:CONSOLE:9] "I1221 16:57:26.613000 1880752 gl_context.cc:374] GL version: 3.0 (OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))), renderer: WebKit WebGL", source: http://127.0.0.1:41155/vendor/wasm/vision_wasm_internal.js (9)
+[1335308:1335308:1221/085726.621177:INFO:CONSOLE:9] "W1221 16:57:26.617000 1880752 gl_context.cc:1060] OpenGL error checking is disabled", source: http://127.0.0.1:41155/vendor/wasm/vision_wasm_internal.js (9)
+[1335308:1335308:1221/085726.621409:INFO:CONSOLE:9] "Graph successfully started running.",[1335308:1335308:1221/085726.683911:INFO:CONSOLE:9] "INFO: Created TensorFlow Lite XNNPACK delegate for CPU.", source: http://127.0.0.1:41155/vendor/wasm/vision_wasm_internal.js (9)
+[1335308:1335308:1221/085726.772671:INFO:CONSOLE:9] "W1221 16:57:26.772000 1880752 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.", source: http://127.0.0.1:41155/vendor/wasm/vision_wasm_internal.js (9)
+[1335308:1335308:1221/085726.787726:INFO:CONSOLE:9] "W1221 16:57:26.787000 1880752 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.", source: http://127.0.0.1:41155/vendor/wasm/vision_wasm_internal.js (9)
+wrote rows.json
+
+real	20m20.446s
+user	0m1.166s
+sys	0m0.541s

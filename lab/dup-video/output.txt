@@ -1,0 +1,16 @@
+still clips 110 (hand in 97, 2nd hand in 23), frames 2640: >=1 hand 2328, 2 hands 552, count changes 0; min r 5.007 min s 5.629; r<.3: 0, s<.1: 0, same-label pairs 24
+   closest like 024.jpg r 5.12 s 5.63 false
+   closest like 024.jpg r 5.01 s 5.69 false
+   closest like 024.jpg r 5.33 s 5.85 false
+shake clips 110 (hand in 102, 2nd hand in 31), frames 2640: >=1 hand 2436, 2 hands 625, count changes 45; min r 0.215 min s 0.282; r<.3: 7, s<.1: 0, same-label pairs 45
+   closest peace 000.jpg r 0.24 s 0.28 true
+   closest peace 000.jpg r 0.25 s 0.28 true
+   closest peace 024.jpg r 0.22 s 0.29 true
+drift clips 110 (hand in 103, 2nd hand in 28), frames 2640: >=1 hand 2443, 2 hands 607, count changes 19; min r 0.298 min s 0.280; r<.3: 1, s<.1: 0, same-label pairs 33
+   closest stop 024.jpg r 0.36 s 0.28 true
+   closest rock 006.jpg r 0.30 s 0.45 true
+   closest rock 006.jpg r 0.41 s 0.46 true
+fast  clips 110 (hand in 104, 2nd hand in 34), frames 2640: >=1 hand 2460, 2 hands 576, count changes 96; min r 0.086 min s 0.284; r<.3: 5, s<.1: 0, same-label pairs 40
+   closest ok 015.jpg r 0.09 s 0.28 true
+   closest ok 015.jpg r 0.25 s 0.29 true
+   closest ok 015.jpg r 0.26 s 0.30 true

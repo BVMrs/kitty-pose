@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><title>dup-video</title>
+<script type="module">
+// VIDEO-mode run: each HaGRID still becomes a 24-frame clip (33 ms apart) with camera shake (+-0.3 % of width),
+// slow drift and zoom; one clip variant per "motion" level. A fresh landmarker per motion keeps tracker state per clip
+// via detectForVideo timestamps; between clips a 10 s gap + blank frames reset the tracker.
+import { HandLandmarker, FilesetResolver } from "./vendor/vision_bundle.mjs";
+const buf = new Uint8Array(await (await fetch("./vendor/models/hand_landmarker.task")).arrayBuffer());
+const fs = await FilesetResolver.forVisionTasks("./vendor/wasm");
+const hand = await HandLandmarker.createFromOptions(fs, { baseOptions: { modelAssetBuffer: buf, delegate: "CPU" }, runningMode: "VIDEO", numHands: 2 });
+const list = await (await fetch("./list.json")).json();
+const MOTION = { still: [0, 0, 0], shake: [.003, 0, 0], drift: [.003, .004, .004], fast: [.004, .02, .01] }; // [jitter, drift/frame, zoom/frame] fractions
+const N = 24, rows = []; let ts = 1000;
+const cv = document.createElement("canvas"); const g = cv.getContext("2d");
+let seed = 7; const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296) - .5;
+for (const [cls, file] of list) {
+  const img = new Image(); img.src = `./img/${cls}/${file}`; await img.decode();
+  const W = cv.width = img.naturalWidth, H = cv.height = img.naturalHeight;
+  for (const [m, [jit, dr, zm]] of Object.entries(MOTION)) {
+    g.fillStyle = "#000"; g.fillRect(0, 0, W, H); hand.detectForVideo(cv, ts += 10000); // blank gap resets tracking
+    const dir = rnd() > 0 ? 1 : -1, frames = [];
+    for (let f = 0; f < N; f++) {
+      const z = 1 + zm * Math.sin(f / 4), ox = dir * dr * W * (f - N / 2) + jit * W * rnd() * 2, oy = jit * H * rnd() * 2;
+      g.fillStyle = "#000"; g.fillRect(0, 0, W, H);
+      g.drawImage(img, (W - W * z) / 2 + ox, (H - H * z) / 2 + oy, W * z, H * z);
+      const r = hand.detectForVideo(cv, ts += 33);
+      frames.push({ lm: (r.landmarks || []).map((h) => h.map((p) => [Math.round(p.x * 1e4) / 1e4, Math.round(p.y * 1e4) / 1e4])), hd: (r.handedness || []).map((h) => [h[0].categoryName, +h[0].score.toFixed(2)]) });
+    }
+    rows.push({ cls, file, m, aspect: W / H, frames });
+  }
+}
+await fetch("./result", { method: "POST", body: JSON.stringify(rows) });
+</script>
