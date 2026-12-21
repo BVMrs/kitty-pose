@@ -27,7 +27,7 @@ function networkFirst(e) {
   return new Promise((resolve, reject) => {
     let done = false;
     const finish = (r) => { if (!done) { done = true; resolve(r); } };
-    const timer = setTimeout(() => cached().then((c) => c && finish(c)), NET_TIMEOUT_MS);
+    const timer = setTimeout(() => cached().then((c) => c && finish(c)).catch(() => {}), NET_TIMEOUT_MS);
     fetch(req).then(async (r) => {
       clearTimeout(timer);
       if (r.ok) { const cl = r.clone(); finish(r); await caches.open(V).then((c) => c.put(req, cl)); return; }
