@@ -5,6 +5,7 @@ In-depth pages for every demo (concepts, exact commands, sample results, limits)
 ```sh
 node demo/fetch-hagrid.mjs        # HaGRIDv2 test annotations (~105 MB) into ~/.cache/agent-data/kitty-pose/hagrid-v2
 node demo/eval-hagrid.js          # handFeatures() on 201k real hands: recall, precision, false triggers (~12 s)
+node demo/dedupe-scan.mjs         # does the two-hand dedupe in memes.js merge touching hands? (~10 s)
 node demo/fetch-face-clips.mjs    # 3 CC BY face clips (~0.5 MB) into ~/.cache/agent-data/kitty-pose/face-clips
 node demo/face-dump.mjs --clips demo/face-clips.json   # play them into the app as the camera, dump per-frame JSON (~5 min)
 python3 -m http.server 8000       # then open http://localhost:8000 (camera needs localhost or HTTPS)
