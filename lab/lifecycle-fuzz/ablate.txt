@@ -1,0 +1,9 @@
+loop generation token              1474/5000 (29.5 %) | duplicate-loops
+try/catch in loop                  255/5000 (5.1 %) | stuck-no-way-out
+forget failed model load           1235/5000 (24.7 %) | restart-fails
+stale getUserMedia is stopped      158/5000 (3.2 %) | camera-on-behind-intro, detecting-behind-intro
+release cancels pending camera     146/5000 (2.9 %) | camera-on-behind-intro, detecting-behind-intro
+tracks follow document.hidden      2258/5000 (45.2 %) | camera-on-while-hidden
+wake lock re-requested             3071/5000 (61.4 %) | no-wake-lock
+ended listener                     1635/5000 (32.7 %) | stuck-no-way-out
+flip works while models load       242/5000 (4.8 %) | flip-tap-ignored

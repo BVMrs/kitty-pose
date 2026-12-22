@@ -1,0 +1,146 @@
+diff --git a/app.js b/app.js
+index 6128c73..e2fe986 100644
+--- a/app.js
++++ b/app.js
+@@ -100,11 +100,13 @@ function drawOverlay(fr, hr) {
+ 
+ // ---------- loop ----------
+ let frames = 0, fpsT = performance.now(), lastTs = -1;
+-function loop() {
+-  if (!running) return;
++let gen = 0;
++function loop(g = ++gen) {
++  if (!running || g !== gen) return;
+   const now = performance.now();
+   if (video.readyState >= 2 && now !== lastTs) {
+     lastTs = now;
++    try {
+     const fr = face.detectForVideo(video, now);
+     const hr = hand.detectForVideo(video, now);
+     lastFeatures = features(fr, hr);
+@@ -114,8 +116,9 @@ function loop() {
+     renderScores();
+     frames++;
+     if (now - fpsT > 1000) { if (showScores) setStatus(`${Math.round((frames * 1000) / (now - fpsT))} fps`); else setStatus(""); frames = 0; fpsT = now; }
++    } catch (e) { console.warn(e); }
+   }
+-  if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(loop); else requestAnimationFrame(loop);
++  if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(() => loop(g)); else requestAnimationFrame(() => loop(g));
+ }
+ 
+ async function fetchModel(url, onBytes) {
+@@ -137,7 +140,8 @@ async function fetchModel(url, onBytes) {
+ const TOTAL = 3.76e6 + 7.82e6;                         // face + hand .task sizes (approx.)
+ let got = 0, wantStatus = false, ready = false;
+ const progress = () => setStatus(got >= TOTAL * 0.97 ? "warming up the cat brain…" : `loading the cat brain… ${Math.round((got / TOTAL) * 100)}%`, true);
+-const modelsReady = (async () => {
++let modelsReady = null;
++const loadModels = () => modelsReady ??= (async () => {
+   const [fs, faceBuf, handBuf] = await Promise.all([
+     FilesetResolver.forVisionTasks(MP),
+     fetchModel(MODELS.face, (b) => { got += b; if (wantStatus) progress(); }),
+@@ -152,23 +156,48 @@ const modelsReady = (async () => {
+       hand = await HandLandmarker.createFromOptions(fs, { ...opts(handBuf, delegate), numHands: 2 });
+       ready = true;
+       return delegate;
+-    } catch (e) { console.warn("delegate", delegate, e); }
++    } catch (e) { console.warn("delegate", delegate, e); face?.close?.(); hand?.close?.(); face = hand = null; }
+   }
+   throw new Error("could not load the models");
+-})();
+-modelsReady.catch(() => {});
++})().catch((e) => { modelsReady = null; got = 0; throw e; });
++loadModels().catch(() => {});
+ 
+ function setStatus(text, loading = false) {
+   status.textContent = text;
+   status.classList.toggle("loading", loading);
+ }
+ 
+-async function startCamera() {
++let camSeq = 0, started = false;
++function sync() {
++  stream?.getTracks().forEach((t) => (t.enabled = !document.hidden));
++  const run = started && ready && !!stream && !document.hidden;
++  if (run && !running) { running = true; loop(); }
++  else if (!run) running = false;
++  if (run) navigator.wakeLock?.request("screen").catch(() => {});
++}
++function release() {                                    // also cancels any getUserMedia still pending
++  camSeq++; started = false;
++  stream?.getTracks().forEach((t) => t.stop()); stream = null; video.srcObject = null;
++  sync();
++}
++function showIntro(message) {
++  const btn = $("#start");
++  $("#intro").hidden = false; setStatus(""); btn.disabled = false; btn.textContent = "Start the camera";
++  $("#introErr").textContent = message;
++}
++// false: a newer call (or release) took over, so this one must not touch anything
++async function startCamera(want = facing) {
++  const my = ++camSeq;
++  const s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: want, width: { ideal: 1280 }, height: { ideal: 720 } } });
++  if (my !== camSeq) { s.getTracks().forEach((t) => t.stop()); return false; }
+   stream?.getTracks().forEach((t) => t.stop());
+-  stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } } });
++  stream = s; facing = want;
++  s.getTracks()[0].addEventListener?.("ended", () => { if (stream === s) { release(); showIntro("⚠️ the camera stopped. Tap to start it again."); } });
+   video.srcObject = stream;
+-  await video.play();
+   document.body.classList.toggle("mirror", facing === "user");
++  sync();
++  await video.play();
++  return my === camSeq;
+ }
+ 
+ async function start() {
+@@ -176,20 +205,18 @@ async function start() {
+   btn.disabled = true; btn.textContent = "starting the camera…";
+   try {
+     if (!navigator.mediaDevices?.getUserMedia) throw new Error("this browser has no camera access (open the page in Safari or Chrome, over https)");
+-    await startCamera();
++    if (!(await startCamera())) return;
+     $("#intro").hidden = true;                          // the camera is on: get out of the way now
++    $("#introErr").textContent = "";
+     render(chooser.current, false);
+     if (!ready) { wantStatus = true; progress(); }
+-    const delegate = await modelsReady;
++    const delegate = await loadModels();
+     wantStatus = false;
+     setStatus(delegate === "CPU" ? "running on CPU (slower)" : "");
+-    running = true; loop();
+-    try { await navigator.wakeLock?.request("screen"); } catch {}
++    started = true; sync();
+   } catch (e) {
+-    $("#intro").hidden = false;
+-    setStatus("");
+-    btn.disabled = false; btn.textContent = "Start the camera";
+-    $("#introErr").textContent = "⚠️ " + (e.name === "NotAllowedError" ? "camera access was blocked. Allow it in Settings → Safari → Camera, then try again." : (e.message || e));
++    release();
++    showIntro("⚠️ " + (e.name === "NotAllowedError" ? "camera access was blocked. Allow it in Settings → Safari → Camera, then try again." : (e.message || e)));
+   }
+ }
+ 
+@@ -271,19 +298,16 @@ $("#settingsBtn").addEventListener("click", () => { buildSettings(); $("#setting
+ $("#closeSettings").addEventListener("click", () => $("#settings").close());
+ $("#start").addEventListener("click", start);
+ $("#snap").addEventListener("click", snap);
+-$("#flip").addEventListener("click", async () => { facing = facing === "user" ? "environment" : "user"; if (running) await startCamera(); });
++$("#flip").addEventListener("click", async () => { if (!stream) return; try { await startCamera(facing === "user" ? "environment" : "user"); } catch { setStatus("could not switch camera"); } });
+ catBox.addEventListener("click", () => {
+   const ks = Object.keys(PALETTES); palette = ks[(ks.indexOf(palette) + 1) % ks.length]; store.set("palette", palette); render(chooser.current, false);
+ });
+-document.addEventListener("visibilitychange", () => {
+-  if (document.hidden) { running = false; stream?.getTracks().forEach((t) => (t.enabled = false)); }
+-  else if (stream) { stream.getTracks().forEach((t) => (t.enabled = true)); if (face && !running) { running = true; loop(); } }
+-});
++document.addEventListener("visibilitychange", sync);
+ 
+ // Registered once the page has downloaded the MediaPipe files itself: sw.js precaches them at install, and by then
+ // they are in the HTTP cache, so the first visit does not download the 21 MB twice.
+ if ("serviceWorker" in navigator) {
+-  modelsReady.catch(() => {}).finally(() => navigator.serviceWorker.register("sw.js").catch(() => {}));
++  loadModels().catch(() => {}).finally(() => navigator.serviceWorker.register("sw.js").catch(() => {}));
+   navigator.serviceWorker.ready.then(keepOffline);
+ }
+ 

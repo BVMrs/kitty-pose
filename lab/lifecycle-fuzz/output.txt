@@ -1,0 +1,24 @@
+
+== master: 15729/20000 sequences violate something (78.6 %)
+camera-on-behind-intro     8932  min: tapStart > modelsFail
+restart-fails              4869  min: modelsFail
+stuck-no-way-out           4779  min: tapStart > cameraOk > cameraEnds
+camera-on-while-hidden     3504  min: tapStart > hide > cameraOk
+no-wake-lock               2495  min: modelsOk > tapStart > cameraOk > hide
+duplicate-loops            1692  min: modelsOk > tapStart > cameraOk > hide
+unhandled-rejection         869  min: modelsOk > tapStart > cameraOk > tapFlip > cameraFails
+two-live-cameras            516  min: tapStart > modelsOk > cameraOk > tapFlip > tapFlip
+flip-tap-ignored            499  min: tapStart > cameraOk > tapFlip
+detecting-behind-intro      212  min: detectThrowsOnce > tapStart > cameraOk > modelsOk > hide
+snapshot-mirrored-wrong      75  min: tapStart > cameraOk > tapFlip
+wrong-mirroring              52  min: tapStart > cameraOk > modelsOk > tapFlip > tapFlip > cameraOk > cameraFails
+
+== stacked: 3883/20000 sequences violate something (19.4 %)
+stuck-no-way-out           1680  min: tapStart > cameraOk > cameraEnds
+camera-on-while-hidden     1452  min: tapStart > hide > cameraOk
+flip-tap-ignored            941  min: tapStart > cameraOk > tapFlip
+camera-on-behind-intro      361  min: modelsOk > tapStart > cameraOk > tapFlip > cameraEnds
+snapshot-mirrored-wrong     231  min: tapStart > cameraOk > tapFlip
+detecting-behind-intro       52  min: tapStart > cameraOk > modelsOk > tapFlip > hide > cameraEnds
+
+== integrated: 0/20000 sequences violate something (0.0 %)

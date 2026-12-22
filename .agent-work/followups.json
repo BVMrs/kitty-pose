@@ -1,2 +1,17 @@
-[{"title":"acceptance.sh: AC-2 and AC-5 fail since #106 (eval --json is an array; sample table is Markdown)","kind":"maintenance","body":"Goal: make `bash demo/acceptance.sh` pass AC-1..5 again on master. Why: #106 changed `eval --json` to an array of runs and the docs sample table to `| gesture | class | n | 9:16 | 1:1 | 16:9 |`; acceptance.sh still reads top-level fields and the old row format (AC-2 TypeError, AC-5 '0 of 5 gesture rows'). Verified patch: lab/ac-array/acceptance.fixed.sh on agents/lab (lab/2026-12-21-ac-array.md). Acceptance: all five PASS on master; changing one recall cell in docs/demos/hagrid-eval.md makes AC-5 fail naming the cell."},
-{"title":"Test the acceptance.sh JSON/table parsing on test/fixtures/hagrid so it cannot rot","kind":"maintenance","body":"Goal: a node test (or CI step) that runs the AC-2 and AC-5 parsers against eval output on the committed fixtures. Why: the acceptance script is not in CI, and #106 broke two criteria unnoticed. Acceptance: reverting the array handling or changing the doc table format makes `npm test` fail."}]
+[
+ {
+  "title": "acceptance.sh: AC-2 and AC-5 fail since #106 (eval --json is an array; sample table is Markdown)",
+  "kind": "maintenance",
+  "body": "Goal: make `bash demo/acceptance.sh` pass AC-1..5 again on master. Why: #106 changed `eval --json` to an array of runs and the docs sample table to `| gesture | class | n | 9:16 | 1:1 | 16:9 |`; acceptance.sh still reads top-level fields and the old row format (AC-2 TypeError, AC-5 '0 of 5 gesture rows'). Verified patch: lab/ac-array/acceptance.fixed.sh on agents/lab (lab/2026-12-21-ac-array.md). Acceptance: all five PASS on master; changing one recall cell in docs/demos/hagrid-eval.md makes AC-5 fail naming the cell."
+ },
+ {
+  "title": "Test the acceptance.sh JSON/table parsing on test/fixtures/hagrid so it cannot rot",
+  "kind": "maintenance",
+  "body": "Goal: a node test (or CI step) that runs the AC-2 and AC-5 parsers against eval output on the committed fixtures. Why: the acceptance script is not in CI, and #106 broke two criteria unnoticed. Acceptance: reverting the array handling or changing the doc table format makes `npm test` fail."
+ },
+ {
+  "title": "app.js lifecycle: one owner for camera, frame loop and wake lock (with an event-order fuzz test)",
+  "kind": "maintenance",
+  "body": "Goal: fix the start / flip / hide / camera-ended / model-failure defects in app.js as one change.\n\nWhy: random event orderings break master; applying the separate lab fixes one by one still leaves gaps (camera dies or page hides during model load, flip during model load mirrors the snapshot wrongly, pending flip reopens a camera behind the intro). See lab/2026-12-22-lifecycle-fuzz.md on agents/lab; starting point lab/lifecycle-fuzz/app.integrated.patch.\n\nAcceptance criteria:\n- A node test with a fixed seed drives the real app.js with random events and finds no violation: at most one live camera and one frame loop; no enabled track while hidden; Start offered only with the camera off, and Start then works; flip always switches a live camera; preview and snapshot mirroring match the camera; wake lock held while running; no unhandled rejection.\n- A detector exception does not stop the loop (logged once).\n- npm test passes; a manual check on a phone covers flip during first load, app switch during the permission prompt and an incoming call, or is listed as not done."
+ }
+]
