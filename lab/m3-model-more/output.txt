@@ -1,0 +1,30 @@
+
+== master  (% of images with a hand found; recall also as % of all images)
+class     n  found  thumbsUp   shaka    fistpointingopenPalm    none
+dislike  100    87        0.0     0.0    92.0     1.1     4.6     2.3
+mute     100    87        1.1     1.1     9.2    79.3     4.6     4.6
+peace_inverted 100    95        0.0     0.0     0.0     0.0     2.1    97.9
+stop_inverted 100    78        0.0     0.0     0.0     0.0     2.6    97.4
+three2   100    97        0.0     0.0     0.0     2.1     5.2    92.8
+two_up   100    93        0.0     0.0     4.3     0.0     3.2    92.5
+two_up_inverted 100    92        0.0     0.0     1.1     1.1     5.4    92.4
+
+== t2only  (% of images with a hand found; recall also as % of all images)
+class     n  found  thumbsUp   shaka    fistpointingopenPalm    none
+dislike  100    87        0.0     0.0    92.0     1.1     4.6     2.3
+mute     100    87        1.1     1.1     9.2    79.3     4.6     4.6
+peace_inverted 100    95        0.0     0.0     0.0     0.0     2.1    97.9
+stop_inverted 100    78        0.0     0.0     0.0     0.0     2.6    97.4
+three2   100    97        0.0     0.0     0.0     2.1     5.2    92.8
+two_up   100    93        0.0     0.0     4.3     0.0     3.2    92.5
+two_up_inverted 100    92        0.0     0.0     1.1     1.1     5.4    92.4
+
+== full6  (% of images with a hand found; recall also as % of all images)
+class     n  found  thumbsUp   shaka    fistpointingopenPalm    none
+dislike  100    87        0.0     0.0    92.0     1.1     4.6     2.3
+mute     100    87        1.1     0.0     9.2    79.3     4.6     5.7
+peace_inverted 100    95        0.0     0.0     0.0     0.0     2.1    97.9
+stop_inverted 100    78        0.0     0.0     0.0     0.0     2.6    97.4
+three2   100    97        0.0     0.0     0.0     2.1     5.2    92.8
+two_up   100    93        0.0     0.0     4.3     0.0     3.2    92.5
+two_up_inverted 100    92        0.0     0.0     1.1     1.1     5.4    92.4
