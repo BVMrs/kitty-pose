@@ -18,5 +18,10 @@
     "title": "Landscape: Start button can be off screen and the camera is a thin strip",
     "kind": "maintenance",
     "body": "Goal: the app can be started and used with the phone sideways, in a browser tab.\n\nWhy: at 568x320 the Start button is 16 % visible and the start screen cannot scroll; at 844x390 the camera box is 750x137 and the shared image (aspect clamped to 2) does not match it. See lab/2026-12-22-layout-real.md on agents/lab; block C of lab/layout-real/fix-abc.css.\n\nAcceptance criteria:\n- Start is reachable at 568x320 and 734x343.\n- In landscape under 500 px tall the camera box aspect is within 0.75 to 2 (what crop.js keeps)."
+  },
+  {
+    "title": "sw.js: a version bump re-downloads 15.6 MB of unchanged vendor files, and a fresh deploy can be cached as the old code",
+    "kind": "maintenance",
+    "body": "Goal: a deploy costs a returning user only the app's own files and is picked up at once.\n\nWhy: in Chromium against a server copying GitHub Pages (which restamps every file on each deploy), each V bump re-downloads 15.6 MB, 15.1 MB of it unchanged vendor/ files; within 10 minutes of a deploy the new cache is filled with the old app.js. See lab/2026-12-23-deploy-real.md on agents/lab; starting point lab/deploy-real/sw.vendorcache.patch (and sw.test.stubs.patch).\n\nAcceptance criteria:\n- Install and network-first fetches of own files revalidate with the server (cache: no-cache).\n- vendor/ files live in a cache that survives V bumps; upgrading from kitty-v9 does not download them again.\n- A test fails if any vendor/ hash changes without the vendor cache name changing.\n- test/sw.test.js covers both caches; demo/offline-check.mjs still passes."
   }
 ]
