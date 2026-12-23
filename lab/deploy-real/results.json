@@ -1,0 +1,578 @@
+[
+ {
+  "variant": "master",
+  "bump": false,
+  "late": false,
+  "firstInstall": {
+   "ran": 1,
+   "caches": [
+    "kitty-v9"
+   ],
+   "cached": {
+    "kitty-v9": 1
+   },
+   "requests": 37,
+   "full": 37,
+   "notModified": 0,
+   "bytes": 15594720,
+   "vendorBytes": 15121015
+  },
+  "afterDeploy": {
+   "ran": 1,
+   "caches": [
+    "kitty-v9"
+   ],
+   "cached": {
+    "kitty-v9": 1
+   },
+   "requests": 1,
+   "full": 1,
+   "notModified": 0,
+   "bytes": 1594,
+   "vendorBytes": 0
+  },
+  "next": {
+   "ran": 1,
+   "caches": [
+    "kitty-v9"
+   ],
+   "cached": {
+    "kitty-v9": 1
+   },
+   "requests": 1,
+   "full": 0,
+   "notModified": 1,
+   "bytes": 0,
+   "vendorBytes": 0
+  }
+ },
+ {
+  "variant": "master",
+  "bump": false,
+  "late": true,
+  "firstInstall": {
+   "ran": 1,
+   "caches": [
+    "kitty-v9"
+   ],
+   "cached": {
+    "kitty-v9": 1
+   },
+   "requests": 38,
+   "full": 37,
+   "notModified": 1,
+   "bytes": 15594720,
+   "vendorBytes": 15121015
+  },
+  "afterDeploy": {
+   "ran": 2,
+   "caches": [
+    "kitty-v9"
+   ],
+   "cached": {
+    "kitty-v9": 2
+   },
+   "requests": 26,
+   "full": 26,
+   "notModified": 0,
+   "bytes": 470424,
+   "vendorBytes": 0
+  },
+  "next": {
+   "ran": 2,
+   "caches": [
+    "kitty-v9"
+   ],
+   "cached": {
+    "kitty-v9": 2
+   },
+   "requests": 26,
+   "full": 0,
+   "notModified": 26,
+   "bytes": 0,
+   "vendorBytes": 0
+  }
+ },
+ {
+  "variant": "master",
+  "bump": true,
+  "late": false,
+  "firstInstall": {
+   "ran": 1,
+   "caches": [
+    "kitty-v9"
+   ],
+   "cached": {
+    "kitty-v9": 1
+   },
+   "requests": 37,
+   "full": 37,
+   "notModified": 0,
+   "bytes": 15594720,
+   "vendorBytes": 15121015
+  },
+  "afterDeploy": {
+   "ran": 1,
+   "caches": [
+    "kitty-v10"
+   ],
+   "cached": {
+    "kitty-v10": 1
+   },
+   "requests": 1,
+   "full": 1,
+   "notModified": 0,
+   "bytes": 1595,
+   "vendorBytes": 0
+  },
+  "next": {
+   "ran": 1,
+   "caches": [
+    "kitty-v10"
+   ],
+   "cached": {
+    "kitty-v10": 1
+   },
+   "requests": 1,
+   "full": 0,
+   "notModified": 1,
+   "bytes": 0,
+   "vendorBytes": 0
+  }
+ },
+ {
+  "variant": "master",
+  "bump": true,
+  "late": true,
+  "firstInstall": {
+   "ran": 1,
+   "caches": [
+    "kitty-v9"
+   ],
+   "cached": {
+    "kitty-v9": 1
+   },
+   "requests": 39,
+   "full": 37,
+   "notModified": 2,
+   "bytes": 15594720,
+   "vendorBytes": 15121015
+  },
+  "afterDeploy": {
+   "ran": 2,
+   "caches": [
+    "kitty-v10"
+   ],
+   "cached": {
+    "kitty-v10": 2
+   },
+   "requests": 37,
+   "full": 37,
+   "notModified": 0,
+   "bytes": 15594722,
+   "vendorBytes": 15121015
+  },
+  "next": {
+   "ran": 2,
+   "caches": [
+    "kitty-v10"
+   ],
+   "cached": {
+    "kitty-v10": 2
+   },
+   "requests": 26,
+   "full": 0,
+   "notModified": 26,
+   "bytes": 0,
+   "vendorBytes": 0
+  }
+ },
+ {
+  "variant": "nocache",
+  "bump": false,
+  "late": false,
+  "firstInstall": {
+   "ran": 1,
+   "caches": [
+    "kitty-v9"
+   ],
+   "cached": {
+    "kitty-v9": 1
+   },
+   "requests": 68,
+   "full": 37,
+   "notModified": 31,
+   "bytes": 15594745,
+   "vendorBytes": 15121015
+  },
+  "afterDeploy": {
+   "ran": 2,
+   "caches": [
+    "kitty-v9"
+   ],
+   "cached": {
+    "kitty-v9": 2
+   },
+   "requests": 26,
+   "full": 26,
+   "notModified": 0,
+   "bytes": 470449,
+   "vendorBytes": 0
+  },
+  "next": {
+   "ran": 2,
+   "caches": [
+    "kitty-v9"
+   ],
+   "cached": {
+    "kitty-v9": 2
+   },
+   "requests": 26,
+   "full": 0,
+   "notModified": 26,
+   "bytes": 0,
+   "vendorBytes": 0
+  }
+ },
+ {
+  "variant": "nocache",
+  "bump": false,
+  "late": true,
+  "firstInstall": {
+   "ran": 1,
+   "caches": [
+    "kitty-v9"
+   ],
+   "cached": {
+    "kitty-v9": 1
+   },
+   "requests": 68,
+   "full": 37,
+   "notModified": 31,
+   "bytes": 15594745,
+   "vendorBytes": 15121015
+  },
+  "afterDeploy": {
+   "ran": 2,
+   "caches": [
+    "kitty-v9"
+   ],
+   "cached": {
+    "kitty-v9": 2
+   },
+   "requests": 26,
+   "full": 26,
+   "notModified": 0,
+   "bytes": 470449,
+   "vendorBytes": 0
+  },
+  "next": {
+   "ran": 2,
+   "caches": [
+    "kitty-v9"
+   ],
+   "cached": {
+    "kitty-v9": 2
+   },
+   "requests": 26,
+   "full": 0,
+   "notModified": 26,
+   "bytes": 0,
+   "vendorBytes": 0
+  }
+ },
+ {
+  "variant": "nocache",
+  "bump": true,
+  "late": false,
+  "firstInstall": {
+   "ran": 1,
+   "caches": [
+    "kitty-v9"
+   ],
+   "cached": {
+    "kitty-v9": 1
+   },
+   "requests": 68,
+   "full": 37,
+   "notModified": 31,
+   "bytes": 15594745,
+   "vendorBytes": 15121015
+  },
+  "afterDeploy": {
+   "ran": 2,
+   "caches": [
+    "kitty-v10"
+   ],
+   "cached": {
+    "kitty-v10": 2
+   },
+   "requests": 61,
+   "full": 37,
+   "notModified": 24,
+   "bytes": 15594747,
+   "vendorBytes": 15121015
+  },
+  "next": {
+   "ran": 2,
+   "caches": [
+    "kitty-v10"
+   ],
+   "cached": {
+    "kitty-v10": 2
+   },
+   "requests": 26,
+   "full": 0,
+   "notModified": 26,
+   "bytes": 0,
+   "vendorBytes": 0
+  }
+ },
+ {
+  "variant": "nocache",
+  "bump": true,
+  "late": true,
+  "firstInstall": {
+   "ran": 1,
+   "caches": [
+    "kitty-v9"
+   ],
+   "cached": {
+    "kitty-v9": 1
+   },
+   "requests": 68,
+   "full": 37,
+   "notModified": 31,
+   "bytes": 15594745,
+   "vendorBytes": 15121015
+  },
+  "afterDeploy": {
+   "ran": 2,
+   "caches": [
+    "kitty-v10"
+   ],
+   "cached": {
+    "kitty-v10": 2
+   },
+   "requests": 61,
+   "full": 37,
+   "notModified": 24,
+   "bytes": 15594747,
+   "vendorBytes": 15121015
+  },
+  "next": {
+   "ran": 2,
+   "caches": [
+    "kitty-v10"
+   ],
+   "cached": {
+    "kitty-v10": 2
+   },
+   "requests": 26,
+   "full": 0,
+   "notModified": 26,
+   "bytes": 0,
+   "vendorBytes": 0
+  }
+ },
+ {
+  "variant": "vendorcache",
+  "bump": false,
+  "late": false,
+  "firstInstall": {
+   "ran": 1,
+   "caches": [
+    "kitty-v9",
+    "kitty-vendor-1"
+   ],
+   "cached": {
+    "kitty-v9": 1
+   },
+   "requests": 61,
+   "full": 37,
+   "notModified": 24,
+   "bytes": 15594917,
+   "vendorBytes": 15121015
+  },
+  "afterDeploy": {
+   "ran": 2,
+   "caches": [
+    "kitty-v9",
+    "kitty-vendor-1"
+   ],
+   "cached": {
+    "kitty-v9": 2
+   },
+   "requests": 26,
+   "full": 26,
+   "notModified": 0,
+   "bytes": 470621,
+   "vendorBytes": 0
+  },
+  "next": {
+   "ran": 2,
+   "caches": [
+    "kitty-v9",
+    "kitty-vendor-1"
+   ],
+   "cached": {
+    "kitty-v9": 2
+   },
+   "requests": 26,
+   "full": 0,
+   "notModified": 26,
+   "bytes": 0,
+   "vendorBytes": 0
+  }
+ },
+ {
+  "variant": "vendorcache",
+  "bump": false,
+  "late": true,
+  "firstInstall": {
+   "ran": 1,
+   "caches": [
+    "kitty-v9",
+    "kitty-vendor-1"
+   ],
+   "cached": {
+    "kitty-v9": 1
+   },
+   "requests": 61,
+   "full": 37,
+   "notModified": 24,
+   "bytes": 15594917,
+   "vendorBytes": 15121015
+  },
+  "afterDeploy": {
+   "ran": 2,
+   "caches": [
+    "kitty-v9",
+    "kitty-vendor-1"
+   ],
+   "cached": {
+    "kitty-v9": 2
+   },
+   "requests": 26,
+   "full": 26,
+   "notModified": 0,
+   "bytes": 470621,
+   "vendorBytes": 0
+  },
+  "next": {
+   "ran": 2,
+   "caches": [
+    "kitty-v9",
+    "kitty-vendor-1"
+   ],
+   "cached": {
+    "kitty-v9": 2
+   },
+   "requests": 26,
+   "full": 0,
+   "notModified": 26,
+   "bytes": 0,
+   "vendorBytes": 0
+  }
+ },
+ {
+  "variant": "vendorcache",
+  "bump": true,
+  "late": false,
+  "firstInstall": {
+   "ran": 1,
+   "caches": [
+    "kitty-v9",
+    "kitty-vendor-1"
+   ],
+   "cached": {
+    "kitty-v9": 1
+   },
+   "requests": 61,
+   "full": 37,
+   "notModified": 24,
+   "bytes": 15594917,
+   "vendorBytes": 15121015
+  },
+  "afterDeploy": {
+   "ran": 2,
+   "caches": [
+    "kitty-vendor-1",
+    "kitty-v10"
+   ],
+   "cached": {
+    "kitty-v10": 2
+   },
+   "requests": 52,
+   "full": 28,
+   "notModified": 24,
+   "bytes": 473904,
+   "vendorBytes": 0
+  },
+  "next": {
+   "ran": 2,
+   "caches": [
+    "kitty-vendor-1",
+    "kitty-v10"
+   ],
+   "cached": {
+    "kitty-v10": 2
+   },
+   "requests": 26,
+   "full": 0,
+   "notModified": 26,
+   "bytes": 0,
+   "vendorBytes": 0
+  }
+ },
+ {
+  "variant": "vendorcache",
+  "bump": true,
+  "late": true,
+  "firstInstall": {
+   "ran": 1,
+   "caches": [
+    "kitty-v9",
+    "kitty-vendor-1"
+   ],
+   "cached": {
+    "kitty-v9": 1
+   },
+   "requests": 61,
+   "full": 37,
+   "notModified": 24,
+   "bytes": 15594917,
+   "vendorBytes": 15121015
+  },
+  "afterDeploy": {
+   "ran": 2,
+   "caches": [
+    "kitty-vendor-1",
+    "kitty-v10"
+   ],
+   "cached": {
+    "kitty-v10": 2
+   },
+   "requests": 52,
+   "full": 28,
+   "notModified": 24,
+   "bytes": 473904,
+   "vendorBytes": 0
+  },
+  "next": {
+   "ran": 2,
+   "caches": [
+    "kitty-vendor-1",
+    "kitty-v10"
+   ],
+   "cached": {
+    "kitty-v10": 2
+   },
+   "requests": 26,
+   "full": 0,
+   "notModified": 26,
+   "bytes": 0,
+   "vendorBytes": 0
+  }
+ }
+]

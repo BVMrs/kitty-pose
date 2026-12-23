@@ -1,0 +1,19 @@
+--- a/test/sw.test.js
++++ b/test/sw.test.js
+@@ -36,6 +36,7 @@
+       return {
+         async match(r, o) { return lookup(m, r, o); },
+         async put(r, res) { m.set(key(r), res); },
++        async add(u) { return this.addAll([u]); },
+         async addAll(urls) {
+           const rs = await Promise.all(urls.map(async (u) => {
+             const res = await net.fetch(u);
+@@ -60,7 +61,7 @@
+   };
+   const handlers = {};
+   const self = { addEventListener: (t, f) => (handlers[t] = f), skipWaiting() {}, clients: { claim() {} }, location: { origin: ORIGIN } };
+-  const ctx = vm.createContext({ self, caches, fetch: (r) => net.fetch(r), URL, location: self.location, Promise, console,
++  const ctx = vm.createContext({ self, caches, fetch: (r) => net.fetch(r), URL, Request: class { constructor(url, o) { this.url = url; Object.assign(this, o); } },location: self.location, Promise, console,
+     Uint8Array, Error, TypeError, Set, setTimeout: (f, ms) => setTimeout(f, ms * timeScale), clearTimeout });
+   vm.runInContext(SRC, ctx);
+   const fire = async (type) => { let p; handlers[type]({ waitUntil: (x) => (p = x) }); return p; };

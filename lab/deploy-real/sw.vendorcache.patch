@@ -1,0 +1,45 @@
+--- a/sw.js
++++ b/sw.js
+@@ -9,12 +9,22 @@
+   ...["pop.jpg", "shocked.jpg", "close-stare.jpg", "hiss.jpg", "crying.jpg", "smile.jpg", "smug.jpg", "side-eye.jpg", "lookaway.jpg",
+       "think.jpg", "laugh-point.gif", "point.jpg", "fistbump.jpg", "angry-fist.jpg", "shaka.jpg", "wizard.jpg", "stare.jpg"].map((f) => "assets/" + f),
+   ...VENDOR.map((f) => "vendor/" + f)];
++const VC = "kitty-vendor-1";
++const isVendor = (u) => u.startsWith("vendor/");
++async function addVendor() {
++  const c = await caches.open(VC);
++  await Promise.all(SHELL.filter(isVendor).map(async (u) => {
++    if (await c.match(u)) return;
++    const old = VC === "kitty-vendor-1" && await caches.match(u);   // one-time move out of the pre-split cache
++    if (old) await c.put(u, old); else await c.add(new Request(u, { cache: "no-cache" }));
++  }));
++}
+ const NET_TIMEOUT_MS = 3000;   // own files: wait this long for the network before serving the cached copy
+ 
+ self.addEventListener("install", (e) => e.waitUntil(
+-  caches.open(V).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())));
++  caches.open(V).then((c) => c.addAll(SHELL.filter((u) => !isVendor(u)).map((u) => new Request(u, { cache: "no-cache" })))).then(addVendor).then(() => self.skipWaiting())));
+ self.addEventListener("activate", (e) => e.waitUntil(
+-  caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
++  caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V && k !== VC).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
+ 
+ function networkFirst(e) {
+   const req = e.request;
+@@ -28,7 +38,7 @@
+     let done = false;
+     const finish = (r) => { if (!done) { done = true; resolve(r); } };
+     const timer = setTimeout(() => cached().then((c) => c && finish(c)).catch(() => {}), NET_TIMEOUT_MS);
+-    fetch(req).then(async (r) => {
++    fetch(req, { cache: "no-cache" }).then(async (r) => {
+       clearTimeout(timer);
+       if (r.ok) { const cl = r.clone(); finish(r); await caches.open(V).then((c) => c.put(req, cl)); return; }
+       finish((await cached()) || r);       // a 404/500 (deploy gap) never replaces or hides the good copy
+@@ -44,7 +54,7 @@
+   const u = new URL(e.request.url);
+   if (e.request.method !== "GET" || u.origin !== location.origin) return;
+   if (u.pathname.includes("/vendor/")) {      // pinned, hash-checked files: cache first (changing one bumps V)
+-    e.respondWith(caches.open(V).then(async (c) => (await c.match(e.request)) ||
++    e.respondWith(caches.open(VC).then(async (c) => (await c.match(e.request)) ||
+       fetch(e.request).then((r) => { if (r.ok) c.put(e.request, r.clone()); return r; })));
+   } else {                                    // own files: network first so updates land, cache as fallback
+     e.respondWith(networkFirst(e));
