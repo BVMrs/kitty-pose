@@ -1,0 +1,66 @@
+
+## shown meme, VIDEO mode, no calibration (faces found / images)
+neutral_front: 102/102: stare 95, close-stare 6, side-eye 1
+neutral_left_3quarter: 102/102: lookaway 96, close-stare 6
+neutral_left_profile: 13/102: lookaway 12, close-stare 1
+neutral_right_3quarter: 102/102: lookaway 100, close-stare 2
+neutral_right_profile: 8/102: lookaway 7, close-stare 1
+smiling_front: 102/102: smile 56, stare 36, smug 9, close-stare 1
+
+## shown meme, STILL mode, no calibration (faces found / images)
+neutral_front: 102/102: stare 91, close-stare 10, side-eye 1
+neutral_left_3quarter: 102/102: lookaway 94, close-stare 8
+neutral_left_profile: 14/102: lookaway 13, close-stare 1
+neutral_right_3quarter: 102/102: lookaway 100, close-stare 2
+neutral_right_profile: 12/102: lookaway 11, close-stare 1
+smiling_front: 102/102: smile 53, stare 37, smug 9, close-stare 3
+
+## resting face (neutral_front): not stare 7/102 = 6.9% [3-13]
+by sex: female 5/49 = 10.2% [4-22]; male 2/53 = 3.8% [1-13]
+by ethnicity: white 2/69 = 2.9% [1-10]; east_asian 1/9 = 11.1% [2-44]; west_asian 0/10 = 0.0% [-0-28]; black 4/13 = 30.8% [13-58]; east_asian/white 0/1 = 0.0% [0-79]
+by age: <25 4/44 = 9.1% [4-21]; 32+ 0/25 = 0.0% [0-13]; 25-31 3/33 = 9.1% [3-24]
+
+## neutral_front feature percentiles (50 / 75 / 90 / 98)
+browInnerUp: 0.01 / 0.03 / 0.20 / 0.41
+browOuterUp: 0.02 / 0.09 / 0.22 / 0.43
+browDown: 0.09 / 0.19 / 0.40 / 0.56
+frown: 0.00 / 0.00 / 0.00 / 0.00
+eyeWide: 0.01 / 0.01 / 0.01 / 0.03
+gazeSide: 0.15 / 0.19 / 0.22 / 0.28
+squint: 0.24 / 0.33 / 0.37 / 0.52
+smile: 0.00 / 0.02 / 0.23 / 0.36
+jawOpen: 0.00 / 0.01 / 0.01 / 0.02
+blink: 0.08 / 0.12 / 0.17 / 0.19
+crying on neutral: 0; frown>0.2: 0; browInnerUp>0.3: 0
+
+## per-user neutral calibration (k = share of the own-neutral blendshape removed)
+k | neutral 3/4 views not stare (yaw/roll forced to 0) | smiling_front smile/smug | smiling 3/4 views smile/smug
+0 | 31/204 = 15.2% (close-stare 19, side-eye 12) | 65/102 = 63.7% | not run
+0.5 | 16/204 = 7.8% (close-stare 10, side-eye 6) | 62/102 = 60.8% | not run
+1 | 5/204 = 2.5% (side-eye 4, close-stare 1) | 60/102 = 58.8% | not run
+
+## committed expression clips, baseline = median of the neutral lead-in (t<0): segment checks
+hadjikhani2017-anger k=0: stare 100%, stare 100%
+hadjikhani2017-anger k=0.5: stare 100%, stare 100%
+hadjikhani2017-anger k=1: stare 100%, stare 100%
+hadjikhani2017-fear k=0: stare 100%, shocked|close-stare 100%
+hadjikhani2017-fear k=0.5: stare 100%, shocked|close-stare 100%
+hadjikhani2017-fear k=1: stare 100%, shocked|close-stare 100%
+hadjikhani2017-happy k=0: stare 100%, smile|smug 100%
+hadjikhani2017-happy k=0.5: stare 100%, smile|smug 100%
+hadjikhani2017-happy k=1: stare 100%, smile|smug 100%
+
+## neutral close-stare (6): median eyeWide 0.01, browInnerUp 0.43, browOuterUp 0.40
+
+## smiling_front percentiles 10 25 50 75 90
+smile 0.09 0.33 0.69 0.83 0.89
+squint 0.21 0.28 0.35 0.43 0.50
+jawOpen 0.00 0.00 0.00 0.04 0.08
+
+## smile ramp sweep (squint and pointing terms unchanged), shown meme after 3 s
+lo..hi | smiling_front smile/smug | resting neutral_front shows smile | neutral 3q views show smile | by ethnicity on smiling_front (groups n>=9)
+0.45..0.80 | 65/102 | 0/102 | 0/204 | white 44/69, east_asian 5/9, west_asian 6/10, black 9/13
+0.35..0.70 | 68/102 | 2/102 | 2/204 | white 46/69, east_asian 5/9, west_asian 6/10, black 10/13
+0.3..0.65 | 70/102 | 2/102 | 3/204 | white 47/69, east_asian 5/9, west_asian 7/10, black 10/13
+0.25..0.60 | 72/102 | 3/102 | 3/204 | white 49/69, east_asian 5/9, west_asian 7/10, black 10/13
+0.2..0.55 | 78/102 | 4/102 | 3/204 | white 55/69, east_asian 5/9, west_asian 7/10, black 10/13
