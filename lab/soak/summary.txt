@@ -1,0 +1,24 @@
+leak.json [leak] 6.0 min, 316 detections, 63 switches, 0 UI actions, 0 errors
+  heap 5.56 -> 34.48 MB, 2nd-half slope 97833 B/detection
+  nodes 295-348, listeners 15-15, blob URLs 0-0, live tracks 1-1 (created 1)
+  tree RSS 1139 -> 439 MB; wasm MB n/a in n/a memories
+app.json [app] 25.0 min, 2333 detections, 463 switches, 0 UI actions, 0 errors
+  heap 4.1 -> 4.44 MB, 2nd-half slope 18 B/detection
+  nodes 295-350, listeners 15-15, blob URLs 0-0, live tracks 1-1 (created 1)
+  tree RSS 999 -> 364 MB; wasm MB n/a in n/a memories
+churn.json [churn] 15.1 min, 1216 detections, 292 switches, 356 UI actions, 0 errors
+  heap 3.84 -> 4.42 MB, 2nd-half slope 68 B/detection
+  nodes 295-1300, listeners 15-15, blob URLs 0-1, live tracks 1-1 (created 72)
+  tree RSS 1222 -> 465 MB; wasm MB n/a in n/a memories
+detect.json [detect] 25.0 min, 3582 detections, 0 switches, 0 UI actions, 0 errors
+  heap 3.82 -> 4.05 MB, 2nd-half slope 26 B/detection
+  nodes 7-7, listeners 4-4, blob URLs 0-0, live tracks 0-0 (created 0)
+  tree RSS 1144 -> 280 MB; wasm MB n/a in n/a memories
+detect-wasm.json [detect] 15.0 min, 1881 detections, 0 switches, 0 UI actions, 0 errors
+  heap 3.79 -> 4.01 MB, 2nd-half slope 41 B/detection
+  nodes 7-7, listeners 4-4, blob URLs 0-0, live tracks 0-0 (created 0)
+  tree RSS 1147 -> 305 MB; wasm MB 114.1875-121.875 in 2-2 memories
+churn-wasm.json [churn] 10.0 min, 1154 detections, 233 switches, 256 UI actions, 0 errors
+  heap 3.86 -> 4.47 MB, 2nd-half slope 163 B/detection
+  nodes 295-1298, listeners 15-15, blob URLs 0-1, live tracks 1-1 (created 52)
+  tree RSS 1215 -> 538 MB; wasm MB 101.6875-122.0625 in 2-2 memories
