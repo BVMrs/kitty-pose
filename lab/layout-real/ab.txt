@@ -1,0 +1,18 @@
+Chrome/149.0.7827.200 + fix
+view | viewport | cam | card | Start visible/centre tappable/reachable by scroll | photos cut>5% | worst photo cut | worst drawn cut | caption over photo (mean) | photo height (median) | hint over photo (mean) | shutter visible
+iPhone 15 app | 393x852 | 393x332 | 350 | 100%/yes/yes | 0/17 | pop 0% | 0% | 7% | 330 | 2% | 100%
+iPhone 14 app | 390x844 | 390x334 | 352 | 100%/yes/yes | 0/17 | pop 0% | 0% | 7% | 332 | 2% | 100%
+iPhone 13 mini app | 375x812 | 375x316 | 334 | 100%/yes/yes | 0/17 | pop 0% | 0% | 7% | 314 | 3% | 100%
+iPhone 15 Pro Max app | 430x932 | 430x372 | 390 | 100%/yes/yes | 0/17 | pop 0% | 0% | 5% | 370 | 2% | 100%
+iPhone SE3 app | 375x667 | 375x276 | 294 | 100%/yes/yes | 0/17 | pop 0% | 0% | 9% | 274 | 3% | 100%
+iPhone 15 tab | 393x659 | 393x282 | 300 | 100%/yes/yes | 0/17 | pop 0% | 0% | 9% | 280 | 3% | 100%
+iPhone 14 tab | 390x664 | 390x284 | 302 | 100%/yes/yes | 0/17 | pop 0% | 0% | 9% | 282 | 3% | 100%
+iPhone 13 mini tab | 375x629 | 375x267 | 285 | 100%/yes/yes | 0/17 | pop 0% | 0% | 10% | 265 | 4% | 100%
+iPhone 15 Pro Max tab | 430x739 | 430x322 | 340 | 100%/yes/yes | 0/17 | pop 0% | 0% | 7% | 320 | 3% | 100%
+Pixel 7 tab | 412x839 | 412x372 | 390 | 100%/yes/yes | 0/17 | pop 0% | 0% | 5% | 370 | 2% | 100%
+Galaxy S9+ tab | 320x658 | 320x281 | 299 | 100%/yes/yes | 0/17 | pop 0% | 0% | 9% | 279 | 3% | 100%
+iPhone SE1 tab | 320x568 | 320x236 | 254 | 100%/yes/yes | 0/17 | pop 0% | 0% | 12% | 234 | 4% | 100%
+iPhone 15 landscape tab | 734x343 | 616x113 | 131 | 62%/yes/NO | 0/17 | pop 0% | 0% | 38% | 111 | 13% | 100%
+iPhone 14 landscape app | 844x390 | 750x137 | 155 | 100%/yes/yes | 0/17 | pop 0% | 0% | 29% | 135 | 10% | 100%
+iPhone SE1 landscape tab | 568x320 | 568x112 | 130 | 16%/NO/NO | 0/17 | pop 0% | 0% | 39% | 110 | 13% | 100%
+Pixel 7 landscape tab | 863x360 | 863x132 | 150 | 96%/yes/yes | 0/17 | pop 0% | 0% | 31% | 130 | 10% | 100%

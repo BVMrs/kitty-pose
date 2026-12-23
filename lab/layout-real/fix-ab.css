@@ -1,0 +1,7 @@
+/* A: let the photo track shrink, so height:100% + object-fit:contain actually apply */
+.cat { grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-height: 0; }
+.cat img, .cat svg { min-width: 0; min-height: 0; }
+/* B: size the cat from the card, not only from the viewport */
+.card { container-type: size; }
+.cat { width: min(78%, 46dvh, 100cqh - 20px); }
+.cat.photo { width: min(92%, 52dvh, 100cqh - 20px); }
