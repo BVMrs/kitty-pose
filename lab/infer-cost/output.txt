@@ -1,0 +1,18 @@
+scenes 8, threaded false, timed frames 2592
+hands in frame | model | n | p25 ms | median ms | p90 ms | mean count found
+0 | face | 288 | 68.0 | 94.8 | 185.3 | 1.00
+0 | hand numHands=1 | 288 | 89.3 | 118.7 | 221.2 | 0.12
+0 | hand numHands=2 | 288 | 94.2 | 130.2 | 261.3 | 0.12
+1 | face | 288 | 69.5 | 91.3 | 173.5 | 1.00
+1 | hand numHands=1 | 288 | 77.8 | 107.9 | 207.8 | 1.00
+1 | hand numHands=2 | 288 | 114.6 | 155.0 | 307.1 | 1.13
+2 | face | 288 | 65.2 | 93.4 | 198.6 | 1.00
+2 | hand numHands=1 | 288 | 73.9 | 106.0 | 229.5 | 1.00
+2 | hand numHands=2 | 288 | 106.1 | 143.6 | 288.0 | 2.00
+
+paired ratios (median over round x scene, 95% range of scene medians)
+1 hand: numHands 2 / 1: 1.45  (scenes 1.13..1.57)
+0 hands: numHands 2 / 1: 1.05  (scenes 0.92..1.43)
+2 hands: numHands 2 / 1: 1.35  (scenes 0.99..1.57)
+1 hand: hand(2) / face: 1.72  (scenes 1.45..1.94)
+0 hands: hand(2) / face: 1.38  (scenes 1.03..1.86)

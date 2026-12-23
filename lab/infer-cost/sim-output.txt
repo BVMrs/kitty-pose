@@ -1,0 +1,31 @@
+face ms | policy | mean detect ms per tick | pose | median latency ms | p90
+8 | today: both every tick | 22 | fist (hand) | 272 | 285
+8 | today: both every tick | 22 | pop (face) | 272 | 285
+8 | hand every 2nd tick | 15 | fist (hand) | 275 | 303
+8 | hand every 2nd tick | 15 | pop (face) | 265 | 283
+8 | numHands 1 (loses wizard, yippee) | 18 | fist (hand) | 268 | 281
+8 | numHands 1 (loses wizard, yippee) | 18 | pop (face) | 268 | 281
+15 | today: both every tick | 41 | fist (hand) | 341 | 368
+15 | today: both every tick | 41 | pop (face) | 341 | 368
+15 | hand every 2nd tick | 28 | fist (hand) | 339 | 373
+15 | hand every 2nd tick | 28 | pop (face) | 305 | 332
+15 | numHands 1 (loses wizard, yippee) | 33 | fist (hand) | 283 | 296
+15 | numHands 1 (loses wizard, yippee) | 33 | pop (face) | 283 | 296
+30 | today: both every tick | 82 | fist (hand) | 439 | 473
+30 | today: both every tick | 82 | pop (face) | 439 | 473
+30 | hand every 2nd tick | 56 | fist (hand) | 341 | 386
+30 | hand every 2nd tick | 56 | pop (face) | 341 | 386
+30 | numHands 1 (loses wizard, yippee) | 66 | fist (hand) | 366 | 393
+30 | numHands 1 (loses wizard, yippee) | 66 | pop (face) | 366 | 393
+60 | today: both every tick | 163 | fist (hand) | 580 | 648
+60 | today: both every tick | 163 | pop (face) | 580 | 648
+60 | hand every 2nd tick | 112 | fist (hand) | 482 | 602
+60 | hand every 2nd tick | 112 | pop (face) | 408 | 453
+60 | numHands 1 (loses wizard, yippee) | 131 | fist (hand) | 475 | 521
+60 | numHands 1 (loses wizard, yippee) | 131 | pop (face) | 475 | 521
+120 | today: both every tick | 326 | fist (hand) | 828 | 964
+120 | today: both every tick | 326 | pop (face) | 828 | 964
+120 | hand every 2nd tick | 223 | fist (hand) | 623 | 759
+120 | hand every 2nd tick | 223 | pop (face) | 623 | 759
+120 | numHands 1 (loses wizard, yippee) | 263 | fist (hand) | 646 | 763
+120 | numHands 1 (loses wizard, yippee) | 263 | pop (face) | 646 | 763
