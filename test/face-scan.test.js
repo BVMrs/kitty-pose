@@ -52,3 +52,11 @@ test("scan ranks the frown feature first; the neutral threshold is its most extr
   assert.equal(top.clipsHit, 1);
   assert.equal(top.neutralFrames, 3);
 });
+
+test("scan handles more neutral frames than a function call takes arguments", () => {
+  const rows = Array.from({ length: 300_000 }, (_, i) => ({ frown: i / 1e6 }));
+  const [r] = scan([{ name: "a-sad", rows: [{ frown: 1 }] }, { name: "b-neutral", rows }]);
+  assert.equal(r.neutralFrames, 300_000);
+  assert.equal(r.threshold, 299_999 / 1e6);
+  assert.equal(r.sadHit, 1);
+});
