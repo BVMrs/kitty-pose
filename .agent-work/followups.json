@@ -1,17 +1,22 @@
 [
- {
-  "title": "acceptance.sh: AC-2 and AC-5 fail since #106 (eval --json is an array; sample table is Markdown)",
-  "kind": "maintenance",
-  "body": "Goal: make `bash demo/acceptance.sh` pass AC-1..5 again on master. Why: #106 changed `eval --json` to an array of runs and the docs sample table to `| gesture | class | n | 9:16 | 1:1 | 16:9 |`; acceptance.sh still reads top-level fields and the old row format (AC-2 TypeError, AC-5 '0 of 5 gesture rows'). Verified patch: lab/ac-array/acceptance.fixed.sh on agents/lab (lab/2026-12-21-ac-array.md). Acceptance: all five PASS on master; changing one recall cell in docs/demos/hagrid-eval.md makes AC-5 fail naming the cell."
- },
- {
-  "title": "Test the acceptance.sh JSON/table parsing on test/fixtures/hagrid so it cannot rot",
-  "kind": "maintenance",
-  "body": "Goal: a node test (or CI step) that runs the AC-2 and AC-5 parsers against eval output on the committed fixtures. Why: the acceptance script is not in CI, and #106 broke two criteria unnoticed. Acceptance: reverting the array handling or changing the doc table format makes `npm test` fail."
- },
- {
-  "title": "app.js lifecycle: one owner for camera, frame loop and wake lock (with an event-order fuzz test)",
-  "kind": "maintenance",
-  "body": "Goal: fix the start / flip / hide / camera-ended / model-failure defects in app.js as one change.\n\nWhy: random event orderings break master; applying the separate lab fixes one by one still leaves gaps (camera dies or page hides during model load, flip during model load mirrors the snapshot wrongly, pending flip reopens a camera behind the intro). See lab/2026-12-22-lifecycle-fuzz.md on agents/lab; starting point lab/lifecycle-fuzz/app.integrated.patch.\n\nAcceptance criteria:\n- A node test with a fixed seed drives the real app.js with random events and finds no violation: at most one live camera and one frame loop; no enabled track while hidden; Start offered only with the camera off, and Start then works; flip always switches a live camera; preview and snapshot mirroring match the camera; wake lock held while running; no unhandled rejection.\n- A detector exception does not stop the loop (logged once).\n- npm test passes; a manual check on a phone covers flip during first load, app switch during the permission prompt and an incoming call, or is listed as not done."
- }
+  {
+    "title": "Test the acceptance.sh JSON/table parsing on test/fixtures/hagrid so it cannot rot",
+    "kind": "maintenance",
+    "body": "Goal: a node test (or CI step) that runs the AC-2 and AC-5 parsers against eval output on the committed fixtures. Why: the acceptance script is not in CI, and #106 broke two criteria unnoticed. Acceptance: reverting the array handling or changing the doc table format makes `npm test` fail."
+  },
+  {
+    "title": "app.js lifecycle: one owner for camera, frame loop and wake lock (with an event-order fuzz test)",
+    "kind": "maintenance",
+    "body": "Goal: fix the start / flip / hide / camera-ended / model-failure defects in app.js as one change.\n\nWhy: random event orderings break master; applying the separate lab fixes one by one still leaves gaps (camera dies or page hides during model load, flip during model load mirrors the snapshot wrongly, pending flip reopens a camera behind the intro). See lab/2026-12-22-lifecycle-fuzz.md on agents/lab; starting point lab/lifecycle-fuzz/app.integrated.patch.\n\nAcceptance criteria:\n- A node test with a fixed seed drives the real app.js with random events and finds no violation: at most one live camera and one frame loop; no enabled track while hidden; Start offered only with the camera off, and Start then works; flip always switches a live camera; preview and snapshot mirroring match the camera; wake lock held while running; no unhandled rejection.\n- A detector exception does not stop the loop (logged once).\n- npm test passes; a manual check on a phone covers flip during first load, app switch during the permission prompt and an incoming call, or is listed as not done."
+  },
+  {
+    "title": "Tall meme photos are cropped by up to half on phones (.cat.photo img ignores its height)",
+    "kind": "maintenance",
+    "body": "Goal: every meme photo, including a user's own, is shown whole inside the card at phone viewports.\n\nWhy: in Chromium at 393x852 (iPhone 15 size) shocked, side-eye, smile and wizard lose 46 % of their height, stare 28 %; on 375x667 15 of 17 photos are cut. The grid track in .cat lets the img take its natural height, so object-fit: contain does nothing. See lab/2026-12-22-layout-real.md on agents/lab; starting point lab/layout-real/fix-ab.css. Not yet seen on WebKit.\n\nAcceptance criteria:\n- At 390x844 and 375x667 a real-browser check finds each meme image and drawn cat inside .card (under 2 % outside).\n- The check fails on the current style.css.\n- The PR shows before/after screenshots, because portrait photos become narrower."
+  },
+  {
+    "title": "Landscape: Start button can be off screen and the camera is a thin strip",
+    "kind": "maintenance",
+    "body": "Goal: the app can be started and used with the phone sideways, in a browser tab.\n\nWhy: at 568x320 the Start button is 16 % visible and the start screen cannot scroll; at 844x390 the camera box is 750x137 and the shared image (aspect clamped to 2) does not match it. See lab/2026-12-22-layout-real.md on agents/lab; block C of lab/layout-real/fix-abc.css.\n\nAcceptance criteria:\n- Start is reachable at 568x320 and 734x343.\n- In landscape under 500 px tall the camera box aspect is within 0.75 to 2 (what crop.js keeps)."
+  }
 ]
