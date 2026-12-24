@@ -83,7 +83,7 @@ export function scan(dumps, { sad = new RegExp("sad", "i"), neutral = new RegExp
     const a = auc(p, n), dir = a >= 0.5 ? "high" : "low";
     const s = dir === "high" ? 1 : -1;                              // work in the sad direction
     const nv = col(neu, f).map((v) => s * v);
-    const thr = nv.length ? Math.max(...nv) : NaN;
+    const thr = nv.length ? nv.reduce((m, v) => Math.max(m, v), -Infinity) : NaN;
     const hit = (ds) => { const v = col(ds, f).map((x) => s * x); return v.length ? v.filter((x) => x > thr).length / v.length : NaN; };
     out.push({ feature: f, auc: Math.max(a, 1 - a), dir, threshold: s * thr, neutralFrames: nv.length,
       sadHit: nv.length ? hit(pos) : NaN, clipsHit: nv.length ? pos.filter((d) => hit([d]) > 0).length : NaN, sadClips: pos.length,
