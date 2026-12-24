@@ -1,0 +1,134 @@
+== only.6
+HaGRIDv2 test split: /var/lib/agent/workspace/kitty-pose/.worktrees/agents_lab/.agent-work/clf/data/test/annotations/test
+34 class files, 24772 hands skipped (no 21 landmarks)
+image sizes: assumed aspect 0.75; 0 hands had no known size (not scored)
+Recall is conditional on HaGRID's own MediaPipe landmarks existing for the hand (skipped hands are not scored),
+so it is not end-to-end recall; skipped/total per class is listed below.
+
+Mapped gestures (precision counts fires on every other class, look-alikes included)
+gesture    HaGRID class     n      recall  precision
+thumbsUp   like           4940   0.970   0.828
+shaka      call           4936   0.955   0.797
+fist       fist           4877   0.958   0.186
+pointing   one            4943   0.990   0.156
+openPalm   palm+stop      9970   0.918   0.320
+
+Per HaGRID class (recall = share firing the mapped gesture)
+class          gesture     n      recall  skipped/total
+like           thumbsUp     4940   0.970   60/5000
+call           shaka        4936   0.955   64/5000
+fist           fist         4877   0.958   123/5000
+one            pointing     4943   0.990   59/5002
+palm           openPalm     4991   0.982   9/5000
+stop           openPalm     4979   0.855   21/5000
+Classes where MediaPipe missed >= 25 % of hands (rates below are conditional on a found hand): timeout 51 %, hand_heart2 47 %, holy 41 %, xsign 40 %, take_picture 29 %
+
+False triggers (a hand that fires any gesture); three rates, no single "the" number
+distinct classes (13 hand-picked classes)      1.2 %  (778 of 64290)
+no_gesture                                    81.1 %  (492 of 607)
+all non-mapped classes (charter's definition)  46.6 %  (68116 of 146205)
+distinct + no_gesture (old lab-note split)     2.0 %  (1270 of 64897)
+
+Look-alike (ambiguous) classes, not counted as false triggers (14):
+class          looks like   fires    n      top prediction   same pose to a user?
+dislike        fist        99.5 %   4932   fist 4878        yes
+grabbing       fist        63.3 %   4837   none 1777        no, only to the rule
+grip           fist        92.2 %   4760   fist 3611        no, only to the rule
+hand_heart     openPalm    35.5 %   8989   none 5799        no, only to the rule
+hand_heart2    openPalm    64.0 %   5339   none 1921        no, only to the rule
+holy           openPalm    82.9 %   5933   openPalm 4713    no, only to the rule
+mute           pointing    96.9 %   4922   pointing 4617    yes
+point          pointing    80.6 %   4583   fist 2429        yes
+stop_inverted  openPalm    95.0 %   4941   openPalm 4690    yes
+take_picture   pointing    95.5 %   7133   pointing 6336    no, only to the rule
+thumb_index    pointing    99.8 %   4956   pointing 4924    no, only to the rule
+thumb_index2   pointing    98.7 %   9124   pointing 8820    no, only to the rule
+timeout        openPalm    64.8 %   4905   openPalm 3036    no, only to the rule
+xsign          fist        98.4 %   5954   fist 5585        no, only to the rule
+Known false triggers (look-alikes that are not the same pose to a user): grabbing 63.3 %, grip 92.2 %, hand_heart 35.5 %, hand_heart2 64.0 %, holy 82.9 %, take_picture 95.5 %, thumb_index 99.8 %, thumb_index2 98.7 %, timeout 64.8 %, xsign 98.4 %
+
+Distinct-gesture classes (should fire none):
+four               5.3 %  (262 of 4969)
+little_finger      1.7 %  (83 of 4918)
+middle_finger      1.9 %  (94 of 4845)
+ok                 3.0 %  (148 of 4989)
+peace              0.4 %  (19 of 4953)
+peace_inverted     0.5 %  (25 of 4939)
+rock               0.6 %  (32 of 4945)
+three              0.3 %  (15 of 4965)
+three2             0.1 %  (7 of 4972)
+three3             0.1 %  (5 of 4973)
+three_gun          0.8 %  (39 of 4968)
+two_up             0.4 %  (19 of 4936)
+two_up_inverted    0.6 %  (30 of 4918)
+
+FAIL false trigger noGesture 0.811 > 0.531 + 0.005
+check: 1 regression(s) against /var/lib/agent/workspace/kitty-pose/.worktrees/agents_lab/.agent-work/clf/v-only.6/demo/thresholds.json
+exit 1
+== only.7
+HaGRIDv2 test split: /var/lib/agent/workspace/kitty-pose/.worktrees/agents_lab/.agent-work/clf/data/test/annotations/test
+34 class files, 24772 hands skipped (no 21 landmarks)
+image sizes: assumed aspect 0.75; 0 hands had no known size (not scored)
+Recall is conditional on HaGRID's own MediaPipe landmarks existing for the hand (skipped hands are not scored),
+so it is not end-to-end recall; skipped/total per class is listed below.
+
+Mapped gestures (precision counts fires on every other class, look-alikes included)
+gesture    HaGRID class     n      recall  precision
+thumbsUp   like           4940   0.970   0.828
+shaka      call           4936   0.955   0.797
+fist       fist           4877   0.958   0.186
+pointing   one            4943   0.990   0.156
+openPalm   palm+stop      9970   0.871   0.336
+
+Per HaGRID class (recall = share firing the mapped gesture)
+class          gesture     n      recall  skipped/total
+like           thumbsUp     4940   0.970   60/5000
+call           shaka        4936   0.955   64/5000
+fist           fist         4877   0.958   123/5000
+one            pointing     4943   0.990   59/5002
+palm           openPalm     4991   0.945   9/5000
+stop           openPalm     4979   0.797   21/5000
+Classes where MediaPipe missed >= 25 % of hands (rates below are conditional on a found hand): timeout 51 %, hand_heart2 47 %, holy 41 %, xsign 40 %, take_picture 29 %
+
+False triggers (a hand that fires any gesture); three rates, no single "the" number
+distinct classes (13 hand-picked classes)      1.0 %  (620 of 64290)
+no_gesture                                    78.9 %  (479 of 607)
+all non-mapped classes (charter's definition)  45.0 %  (65857 of 146205)
+distinct + no_gesture (old lab-note split)     1.7 %  (1099 of 64897)
+
+Look-alike (ambiguous) classes, not counted as false triggers (14):
+class          looks like   fires    n      top prediction   same pose to a user?
+dislike        fist        99.5 %   4932   fist 4878        yes
+grabbing       fist        62.8 %   4837   none 1797        no, only to the rule
+grip           fist        92.1 %   4760   fist 3611        no, only to the rule
+hand_heart     openPalm    35.3 %   8989   none 5813        no, only to the rule
+hand_heart2    openPalm    61.5 %   5339   none 2058        no, only to the rule
+holy           openPalm    67.1 %   5933   openPalm 3776    no, only to the rule
+mute           pointing    96.9 %   4922   pointing 4617    yes
+point          pointing    80.6 %   4583   fist 2429        yes
+stop_inverted  openPalm    89.9 %   4941   openPalm 4439    yes
+take_picture   pointing    95.2 %   7133   pointing 6336    no, only to the rule
+thumb_index    pointing    99.8 %   4956   pointing 4924    no, only to the rule
+thumb_index2   pointing    98.7 %   9124   pointing 8820    no, only to the rule
+timeout        openPalm    50.8 %   4905   none 2415        no, only to the rule
+xsign          fist        98.3 %   5954   fist 5585        no, only to the rule
+Known false triggers (look-alikes that are not the same pose to a user): grabbing 62.8 %, grip 92.1 %, hand_heart 35.3 %, hand_heart2 61.5 %, holy 67.1 %, take_picture 95.2 %, thumb_index 99.8 %, thumb_index2 98.7 %, timeout 50.8 %, xsign 98.3 %
+
+Distinct-gesture classes (should fire none):
+four               2.4 %  (117 of 4969)
+little_finger      1.7 %  (83 of 4918)
+middle_finger      1.9 %  (93 of 4845)
+ok                 2.9 %  (146 of 4989)
+peace              0.4 %  (19 of 4953)
+peace_inverted     0.5 %  (24 of 4939)
+rock               0.6 %  (31 of 4945)
+three              0.2 %  (12 of 4965)
+three2             0.1 %  (7 of 4972)
+three3             0.1 %  (3 of 4973)
+three_gun          0.8 %  (39 of 4968)
+two_up             0.4 %  (19 of 4936)
+two_up_inverted    0.5 %  (27 of 4918)
+
+FAIL false trigger noGesture 0.789 > 0.531 + 0.005
+check: 1 regression(s) against /var/lib/agent/workspace/kitty-pose/.worktrees/agents_lab/.agent-work/clf/v-only.7/demo/thresholds.json
+exit 1
