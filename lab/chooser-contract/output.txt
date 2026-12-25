@@ -1,0 +1,8 @@
+face frames per clip 203 232 212 | hands per class 400 of like,call,fist,one,palm
+A sigma=0: runs 503, switches master 800 fixed 800, stale commits 0 (0.0 %) in 0 runs, frames showing another meme under the fix 0.00 %; frames matching the noise-free run: master 100.00 %, fixed 100.00 %
+A sigma=0.02: runs 503, switches master 857 fixed 818, stale commits 34 (4.0 %) in 17 runs, frames showing another meme under the fix 0.59 %; frames matching the noise-free run: master 97.56 %, fixed 98.13 %
+A sigma=0.04: runs 503, switches master 1049 fixed 901, stale commits 131 (12.5 %) in 65 runs, frames showing another meme under the fix 2.10 %; frames matching the noise-free run: master 93.85 %, fixed 95.88 %
+B master: end meme depends on the previous pose for 315/3000 held poses (10.5 %); none 0% like 21% call 12% fist 17% one 0% palm 13%
+   sets: smile/thumbs 97, fistbump/smile 92, smile/stop 66, shaka/smile 60
+B fixed: end meme depends on the previous pose for 315/3000 held poses (10.5 %); none 0% like 21% call 12% fist 17% one 0% palm 13%
+   sets: smile/thumbs 97, fistbump/smile 92, smile/stop 66, shaka/smile 60
