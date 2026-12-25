@@ -1,5 +1,10 @@
 [
   {
+    "title": "Pointing at the camera is read as a fist (the \"you.\" meme rarely shows)",
+    "kind": "maintenance",
+    "body": "Goal: the pose named in the point / laugh-point hints (\"point at the camera\") is recognised.\n\nWhy: on HaGRIDv2 `point` (finger aimed at the lens) handFeatures sets pointing for only ~22% of 4,583 annotated hands and fist for ~50% (lab/2026-12-25-point-at-camera.md on agents/lab). A prototype using MediaPipe worldLandmarks (index straightness in 3D) went 17% -> 57% on 47 held-out images with about +1 point false pointing on other gestures.\n\nAcceptance criteria:\n- demo/eval-hagrid.js reports the `point` pointing rate separately, and its comment no longer calls the class sideways pointing.\n- Either the rate is materially higher with `one` recall and other-class pointing fires within 2 points of today, or the two hints are reworded to a pose that works.\n- npm test passes."
+  },
+  {
     "title": "Test the acceptance.sh JSON/table parsing on test/fixtures/hagrid so it cannot rot",
     "kind": "maintenance",
     "body": "Goal: a node test (or CI step) that runs the AC-2 and AC-5 parsers against eval output on the committed fixtures. Why: the acceptance script is not in CI, and #106 broke two criteria unnoticed. Acceptance: reverting the array handling or changing the doc table format makes `npm test` fail."
