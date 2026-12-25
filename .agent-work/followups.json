@@ -28,5 +28,10 @@
     "kind": "feature",
     "title": "Decide whether a flat palm with fingers together (HaGRID 'stop') should show 'no.'",
     "body": "Goal: an owner decision, then (if yes) the rule change.\n\nWhy: openPalm needs the thumb out, so 'stop'-style palms are recognised 3 % of the time. Replacing that test with 'thumb tip far from the pinky base' (d(h[4], h[17]) > 0.7 * size, four fingers extended) gives stop 80 %, palm 95 % and cuts 'four' false fires from 20 % to 2 % on HaGRID test, but no_gesture fires rise from 53 % to 79 % (a resting open hand shows the meme more), so the D-29 --check gate fails. Measured with the M3 thumb patch applied. See lab/2026-12-23-clf-ceiling.md on agents/lab.\n\nAcceptance criteria:\n- The owner's yes or no is recorded in docs/DECISIONS.md, including the new no_gesture baseline if yes.\n- If yes: the change is in memes.js with a test for a palm with the thumb alongside and a 'four' hand; eval --check passes against the agreed baseline; wizard (two palms) is checked."
+  },
+  {
+    "title": "createChooser: a pending switch must be continuous (clear it when the margin is not met)",
+    "kind": "maintenance",
+    "body": "Goal: a new meme is shown only after it has stayed ahead for the whole hold time.\n\nWhy: step() returns early when the challenger is within the 0.08 margin but keeps `pending` and its start time, so two one-frame blips a minute apart switch the meme. With synthetic 2-4% hand-landmark noise on real poses, 4-12% of switches are such stale commits (none without noise). See lab/2026-12-24-chooser-contract.md on agents/lab (repro.mjs).\n\nAcceptance criteria:\n- In createChooser the margin branch clears `pending`.\n- A test in test/memes.test.js fails on the current code: blip, long near-tie, second blip, meme unchanged.\n- npm test passes."
   }
 ]
