@@ -1,42 +1,47 @@
 [
-  {
-    "title": "Pointing at the camera is read as a fist (the \"you.\" meme rarely shows)",
-    "kind": "maintenance",
-    "body": "Goal: the pose named in the point / laugh-point hints (\"point at the camera\") is recognised.\n\nWhy: on HaGRIDv2 `point` (finger aimed at the lens) handFeatures sets pointing for only ~22% of 4,583 annotated hands and fist for ~50% (lab/2026-12-25-point-at-camera.md on agents/lab). A prototype using MediaPipe worldLandmarks (index straightness in 3D) went 17% -> 57% on 47 held-out images with about +1 point false pointing on other gestures.\n\nAcceptance criteria:\n- demo/eval-hagrid.js reports the `point` pointing rate separately, and its comment no longer calls the class sideways pointing.\n- Either the rate is materially higher with `one` recall and other-class pointing fires within 2 points of today, or the two hints are reworded to a pose that works.\n- npm test passes."
-  },
-  {
-    "title": "Test the acceptance.sh JSON/table parsing on test/fixtures/hagrid so it cannot rot",
-    "kind": "maintenance",
-    "body": "Goal: a node test (or CI step) that runs the AC-2 and AC-5 parsers against eval output on the committed fixtures. Why: the acceptance script is not in CI, and #106 broke two criteria unnoticed. Acceptance: reverting the array handling or changing the doc table format makes `npm test` fail."
-  },
-  {
-    "title": "app.js lifecycle: one owner for camera, frame loop and wake lock (with an event-order fuzz test)",
-    "kind": "maintenance",
-    "body": "Goal: fix the start / flip / hide / camera-ended / model-failure defects in app.js as one change.\n\nWhy: random event orderings break master; applying the separate lab fixes one by one still leaves gaps (camera dies or page hides during model load, flip during model load mirrors the snapshot wrongly, pending flip reopens a camera behind the intro). See lab/2026-12-22-lifecycle-fuzz.md on agents/lab; starting point lab/lifecycle-fuzz/app.integrated.patch.\n\nAcceptance criteria:\n- A node test with a fixed seed drives the real app.js with random events and finds no violation: at most one live camera and one frame loop; no enabled track while hidden; Start offered only with the camera off, and Start then works; flip always switches a live camera; preview and snapshot mirroring match the camera; wake lock held while running; no unhandled rejection.\n- A detector exception does not stop the loop (logged once).\n- npm test passes; a manual check on a phone covers flip during first load, app switch during the permission prompt and an incoming call, or is listed as not done."
-  },
-  {
-    "title": "Tall meme photos are cropped by up to half on phones (.cat.photo img ignores its height)",
-    "kind": "maintenance",
-    "body": "Goal: every meme photo, including a user's own, is shown whole inside the card at phone viewports.\n\nWhy: in Chromium at 393x852 (iPhone 15 size) shocked, side-eye, smile and wizard lose 46 % of their height, stare 28 %; on 375x667 15 of 17 photos are cut. The grid track in .cat lets the img take its natural height, so object-fit: contain does nothing. See lab/2026-12-22-layout-real.md on agents/lab; starting point lab/layout-real/fix-ab.css. Not yet seen on WebKit.\n\nAcceptance criteria:\n- At 390x844 and 375x667 a real-browser check finds each meme image and drawn cat inside .card (under 2 % outside).\n- The check fails on the current style.css.\n- The PR shows before/after screenshots, because portrait photos become narrower."
-  },
-  {
-    "title": "Landscape: Start button can be off screen and the camera is a thin strip",
-    "kind": "maintenance",
-    "body": "Goal: the app can be started and used with the phone sideways, in a browser tab.\n\nWhy: at 568x320 the Start button is 16 % visible and the start screen cannot scroll; at 844x390 the camera box is 750x137 and the shared image (aspect clamped to 2) does not match it. See lab/2026-12-22-layout-real.md on agents/lab; block C of lab/layout-real/fix-abc.css.\n\nAcceptance criteria:\n- Start is reachable at 568x320 and 734x343.\n- In landscape under 500 px tall the camera box aspect is within 0.75 to 2 (what crop.js keeps)."
-  },
-  {
-    "title": "sw.js: a version bump re-downloads 15.6 MB of unchanged vendor files, and a fresh deploy can be cached as the old code",
-    "kind": "maintenance",
-    "body": "Goal: a deploy costs a returning user only the app's own files and is picked up at once.\n\nWhy: in Chromium against a server copying GitHub Pages (which restamps every file on each deploy), each V bump re-downloads 15.6 MB, 15.1 MB of it unchanged vendor/ files; within 10 minutes of a deploy the new cache is filled with the old app.js. See lab/2026-12-23-deploy-real.md on agents/lab; starting point lab/deploy-real/sw.vendorcache.patch (and sw.test.stubs.patch).\n\nAcceptance criteria:\n- Install and network-first fetches of own files revalidate with the server (cache: no-cache).\n- vendor/ files live in a cache that survives V bumps; upgrading from kitty-v9 does not download them again.\n- A test fails if any vendor/ hash changes without the vendor cache name changing.\n- test/sw.test.js covers both caches; demo/offline-check.mjs still passes."
-  },
-  {
-    "kind": "feature",
-    "title": "Decide whether a flat palm with fingers together (HaGRID 'stop') should show 'no.'",
-    "body": "Goal: an owner decision, then (if yes) the rule change.\n\nWhy: openPalm needs the thumb out, so 'stop'-style palms are recognised 3 % of the time. Replacing that test with 'thumb tip far from the pinky base' (d(h[4], h[17]) > 0.7 * size, four fingers extended) gives stop 80 %, palm 95 % and cuts 'four' false fires from 20 % to 2 % on HaGRID test, but no_gesture fires rise from 53 % to 79 % (a resting open hand shows the meme more), so the D-29 --check gate fails. Measured with the M3 thumb patch applied. See lab/2026-12-23-clf-ceiling.md on agents/lab.\n\nAcceptance criteria:\n- The owner's yes or no is recorded in docs/DECISIONS.md, including the new no_gesture baseline if yes.\n- If yes: the change is in memes.js with a test for a palm with the thumb alongside and a 'four' hand; eval --check passes against the agreed baseline; wizard (two palms) is checked."
-  },
-  {
-    "title": "createChooser: a pending switch must be continuous (clear it when the margin is not met)",
-    "kind": "maintenance",
-    "body": "Goal: a new meme is shown only after it has stayed ahead for the whole hold time.\n\nWhy: step() returns early when the challenger is within the 0.08 margin but keeps `pending` and its start time, so two one-frame blips a minute apart switch the meme. With synthetic 2-4% hand-landmark noise on real poses, 4-12% of switches are such stale commits (none without noise). See lab/2026-12-24-chooser-contract.md on agents/lab (repro.mjs).\n\nAcceptance criteria:\n- In createChooser the margin branch clears `pending`.\n- A test in test/memes.test.js fails on the current code: blip, long near-tie, second blip, meme unchanged.\n- npm test passes."
-  }
+ {
+  "title": "Pointing at the camera is read as a fist (the \"you.\" meme rarely shows)",
+  "kind": "maintenance",
+  "body": "Goal: the pose named in the point / laugh-point hints (\"point at the camera\") is recognised.\n\nWhy: on HaGRIDv2 `point` (finger aimed at the lens) handFeatures sets pointing for only ~22% of 4,583 annotated hands and fist for ~50% (lab/2026-12-25-point-at-camera.md on agents/lab). A prototype using MediaPipe worldLandmarks (index straightness in 3D) went 17% -> 57% on 47 held-out images with about +1 point false pointing on other gestures.\n\nAcceptance criteria:\n- demo/eval-hagrid.js reports the `point` pointing rate separately, and its comment no longer calls the class sideways pointing.\n- Either the rate is materially higher with `one` recall and other-class pointing fires within 2 points of today, or the two hints are reworded to a pose that works.\n- npm test passes."
+ },
+ {
+  "title": "Test the acceptance.sh JSON/table parsing on test/fixtures/hagrid so it cannot rot",
+  "kind": "maintenance",
+  "body": "Goal: a node test (or CI step) that runs the AC-2 and AC-5 parsers against eval output on the committed fixtures. Why: the acceptance script is not in CI, and #106 broke two criteria unnoticed. Acceptance: reverting the array handling or changing the doc table format makes `npm test` fail."
+ },
+ {
+  "title": "app.js lifecycle: one owner for camera, frame loop and wake lock (with an event-order fuzz test)",
+  "kind": "maintenance",
+  "body": "Goal: fix the start / flip / hide / camera-ended / model-failure defects in app.js as one change.\n\nWhy: random event orderings break master; applying the separate lab fixes one by one still leaves gaps (camera dies or page hides during model load, flip during model load mirrors the snapshot wrongly, pending flip reopens a camera behind the intro). See lab/2026-12-22-lifecycle-fuzz.md on agents/lab; starting point lab/lifecycle-fuzz/app.integrated.patch.\n\nAcceptance criteria:\n- A node test with a fixed seed drives the real app.js with random events and finds no violation: at most one live camera and one frame loop; no enabled track while hidden; Start offered only with the camera off, and Start then works; flip always switches a live camera; preview and snapshot mirroring match the camera; wake lock held while running; no unhandled rejection.\n- A detector exception does not stop the loop (logged once).\n- npm test passes; a manual check on a phone covers flip during first load, app switch during the permission prompt and an incoming call, or is listed as not done."
+ },
+ {
+  "title": "Tall meme photos are cropped by up to half on phones (.cat.photo img ignores its height)",
+  "kind": "maintenance",
+  "body": "Goal: every meme photo, including a user's own, is shown whole inside the card at phone viewports.\n\nWhy: in Chromium at 393x852 (iPhone 15 size) shocked, side-eye, smile and wizard lose 46 % of their height, stare 28 %; on 375x667 15 of 17 photos are cut. The grid track in .cat lets the img take its natural height, so object-fit: contain does nothing. See lab/2026-12-22-layout-real.md on agents/lab; starting point lab/layout-real/fix-ab.css. Not yet seen on WebKit.\n\nAcceptance criteria:\n- At 390x844 and 375x667 a real-browser check finds each meme image and drawn cat inside .card (under 2 % outside).\n- The check fails on the current style.css.\n- The PR shows before/after screenshots, because portrait photos become narrower."
+ },
+ {
+  "title": "Landscape: Start button can be off screen and the camera is a thin strip",
+  "kind": "maintenance",
+  "body": "Goal: the app can be started and used with the phone sideways, in a browser tab.\n\nWhy: at 568x320 the Start button is 16 % visible and the start screen cannot scroll; at 844x390 the camera box is 750x137 and the shared image (aspect clamped to 2) does not match it. See lab/2026-12-22-layout-real.md on agents/lab; block C of lab/layout-real/fix-abc.css.\n\nAcceptance criteria:\n- Start is reachable at 568x320 and 734x343.\n- In landscape under 500 px tall the camera box aspect is within 0.75 to 2 (what crop.js keeps)."
+ },
+ {
+  "title": "sw.js: a version bump re-downloads 15.6 MB of unchanged vendor files, and a fresh deploy can be cached as the old code",
+  "kind": "maintenance",
+  "body": "Goal: a deploy costs a returning user only the app's own files and is picked up at once.\n\nWhy: in Chromium against a server copying GitHub Pages (which restamps every file on each deploy), each V bump re-downloads 15.6 MB, 15.1 MB of it unchanged vendor/ files; within 10 minutes of a deploy the new cache is filled with the old app.js. See lab/2026-12-23-deploy-real.md on agents/lab; starting point lab/deploy-real/sw.vendorcache.patch (and sw.test.stubs.patch).\n\nAcceptance criteria:\n- Install and network-first fetches of own files revalidate with the server (cache: no-cache).\n- vendor/ files live in a cache that survives V bumps; upgrading from kitty-v9 does not download them again.\n- A test fails if any vendor/ hash changes without the vendor cache name changing.\n- test/sw.test.js covers both caches; demo/offline-check.mjs still passes."
+ },
+ {
+  "kind": "feature",
+  "title": "Decide whether a flat palm with fingers together (HaGRID 'stop') should show 'no.'",
+  "body": "Goal: an owner decision, then (if yes) the rule change.\n\nWhy: openPalm needs the thumb out, so 'stop'-style palms are recognised 3 % of the time. Replacing that test with 'thumb tip far from the pinky base' (d(h[4], h[17]) > 0.7 * size, four fingers extended) gives stop 80 %, palm 95 % and cuts 'four' false fires from 20 % to 2 % on HaGRID test, but no_gesture fires rise from 53 % to 79 % (a resting open hand shows the meme more), so the D-29 --check gate fails. Measured with the M3 thumb patch applied. See lab/2026-12-23-clf-ceiling.md on agents/lab.\n\nAcceptance criteria:\n- The owner's yes or no is recorded in docs/DECISIONS.md, including the new no_gesture baseline if yes.\n- If yes: the change is in memes.js with a test for a palm with the thumb alongside and a 'four' hand; eval --check passes against the agreed baseline; wizard (two palms) is checked."
+ },
+ {
+  "title": "createChooser: a pending switch must be continuous (clear it when the margin is not met)",
+  "kind": "maintenance",
+  "body": "Goal: a new meme is shown only after it has stayed ahead for the whole hold time.\n\nWhy: step() returns early when the challenger is within the 0.08 margin but keeps `pending` and its start time, so two one-frame blips a minute apart switch the meme. With synthetic 2-4% hand-landmark noise on real poses, 4-12% of switches are such stale commits (none without noise). See lab/2026-12-24-chooser-contract.md on agents/lab (repro.mjs).\n\nAcceptance criteria:\n- In createChooser the margin branch clears `pending`.\n- A test in test/memes.test.js fails on the current code: blip, long near-tie, second blip, meme unchanged.\n- npm test passes."
+ },
+ {
+  "title": "Side-eye fires far more for a glance to one side than the other",
+  "kind": "maintenance",
+  "body": "Goal: side-eye responds equally to a glance left and right.\n\nWhy: on Columbia Gaze images the stock face model scores a 15 deg glance to the subject's right lower than the same pixels mirrored: side-eye shows 29/112 vs 71/112 (lab/2026-12-25-lookdown.md on agents/lab). A 1.5x gain on (eyeLookInLeft + eyeLookOutRight) evens it; patch in lab/lookdown/side-eye-gain.patch.\n\nAcceptance criteria:\n- The bias is confirmed on the phone (glance each way) or on a second set; if not confirmed, close with that note.\n- If confirmed, both directions show side-eye for a comparable glance, looking at the camera does not show it, and a test pins the two directions.\n- npm test passes."
+ }
 ]
