@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><title>ego-xr</title>
+<script type="module">
+// The app's own vendored wasm + hand model, numHands 2, as app.js; IMAGE mode, VIDEO mode, and each half of the frame alone.
+import { HandLandmarker, FilesetResolver } from "./vendor/vision_bundle.mjs";
+import { handFeatures } from "./memes.js";
+const fired = (hands, a) => Object.entries(handFeatures(hands, null, a)).filter(([k, v]) => v && k !== "anyHand").map(([k]) => k).join("+") || "none";
+const buf = new Uint8Array(await (await fetch("./vendor/models/hand_landmarker.task")).arrayBuffer());
+const fs = await FilesetResolver.forVisionTasks("./vendor/wasm");
+const make = (runningMode) => HandLandmarker.createFromOptions(fs, { baseOptions: { modelAssetBuffer: buf.slice(), delegate: "CPU" }, runningMode, numHands: 2 });
+const still = await make("IMAGE"), video = await make("VIDEO");
+const list = await (await fetch("./list.json")).json();
+const cv = document.createElement("canvas"), cx = cv.getContext("2d");
+const rows = []; let ts = 0;
+for (const [label, file] of list) {
+  const img = new Image(); img.src = `./img/${label}/${file}`; await img.decode();
+  const W = img.naturalWidth, H = img.naturalHeight;
+  const half = (x) => { cv.width = W / 2; cv.height = H; cx.drawImage(img, x, 0, W / 2, H, 0, 0, W / 2, H); return still.detect(cv).landmarks.length; };
+  rows.push({ label, file, image: still.detect(img).landmarks.length, ...(() => { const h = video.detectForVideo(img, ts += 34).landmarks; return { video: h.length, gesture: h.length ? fired(h, W / H) : "" }; })(), left: half(0), right: half(W / 2) });
+}
+await fetch("./result", { method: "POST", body: JSON.stringify(rows) });
+</script>

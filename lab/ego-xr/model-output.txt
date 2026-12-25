@@ -1,0 +1,6 @@
+== D. app vendored hand model on the frames (all frames of the label): % with at least one hand
+label        frames  IMAGE  VIDEO  left-half  right-half  either-half
+call_me         125      2      2          0           0            0
+open_palm       125    100    100        100         100          100
+point           126      0    100          6           0            6
+three           126      2    100          0           0            0

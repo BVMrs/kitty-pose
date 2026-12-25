@@ -1,0 +1,115 @@
+steps (label runs): transition pinch transition rest transition curl transition move transition fist transition open_palm transition thumbs_up transition thumbs_down transition thumbs_down transition thumbs_down transition thumbs_down transition thumbs_down transition thumbs_down transition thumbs_down transition thumbs_down transition thumbs_down transition thumbs_down transition thumbs_down transition thumbs_down transition thumbs_down transition thumbs_down transition thumbs_down transition thumbs_down transition thumbs_down transition thumbs_down transition peace transition peace transition peace transition peace transition peace transition peace transition peace transition peace transition peace transition peace transition peace transition peace transition point transition point transition point transition point transition point transition point transition point transition point transition point transition point transition point transition thumbs_up transition thumbs_up transition thumbs_up transition thumbs_up transition thumbs_up transition thumbs_up transition thumbs_up transition rock transition rock transition call_me transition call_me transition call_me transition call_me transition call_me transition call_me transition call_me transition call_me transition call_me transition call_me transition call_me transition call_me transition three transition wave transition wave transition away
+
+== A. per frame, % of frames WITH a hand (first 1.5 s of each step skipped). any hand fires the flag.
+
+-- master
+label        frames hand%  2h%  thumbsUp    shaka     fist pointing openPalm twoPalms     none
+pinch           587  100   89         0        0        0        0       97       75        3
+rest            163  100  100         0        0        0        0      100      100        0
+curl            163  100  100         0        0        0        0       91       77        9
+move            162  100  100         0        0        1       94        0        0        5
+fist             88  100    0         9        0       85        6        0        0        0
+open_palm        87  100  100         0        0        0        0      100      100        0
+thumbs_up       180  100   48       100        0        0        0        0        0        0
+thumbs_down     115  100    0         0        0      100        0        0        0        0
+peace            88  100  100         0        0        0        2        0        0       98
+point            94   23  100         0        0        0      100        0        0        0
+rock             88  100  100         0        0        0        0        0        0      100
+call_me          88    0    -         -        -        -        -        -        -        -
+three            88    0    -         -        -        -        -        -        -        -
+wave             88  100  100         0        0        0        0      100       90        0
+away             87    0    -         -        -        -        -        -        -        -
+
+-- m3 patch
+label        frames hand%  2h%  thumbsUp    shaka     fist pointing openPalm twoPalms     none
+pinch           587  100   89         0        0        0        0       97       75        3
+rest            163  100  100         0        0        0        0      100      100        0
+curl            163  100  100         0        0        0        0       91       77        9
+move            162  100  100         0        0        1       94        0        0        5
+fist             88  100    0         9        0       85        6        0        0        0
+open_palm        87  100  100         0        0        0        0      100      100        0
+thumbs_up       180  100   48       100        0        0        0        0        0        0
+thumbs_down     115  100    0         0        0      100        0        0        0        0
+peace            88  100  100         0        0        0        2        0        0       98
+point            94   23  100         0        0        0      100        0        0        0
+rock             88  100  100         0        0        0        0        0        0      100
+call_me          88    0    -         -        -        -        -        -        -        -
+three            88    0    -         -        -        -        -        -        -        -
+wave             88  100  100         0        0        0        0      100       90        0
+away             87    0    -         -        -        -        -        -        -        -
+
+-- master, aspect=1
+label        frames hand%  2h%  thumbsUp    shaka     fist pointing openPalm twoPalms     none
+pinch           587  100   89         0        0        0        1        3        0       96
+rest            163  100  100         0        0        0        0       23        0       77
+curl            163  100  100         0        0        0        0       73       20       27
+move            162  100  100         0        0       43       57        0        0        0
+fist             88  100    0         0        0      100        0        0        0        0
+open_palm        87  100  100         0        0        0        0      100       97        0
+thumbs_up       180  100   48       100        0        0        0        0        0        0
+thumbs_down     115  100    0         0        0      100        0        0        0        0
+peace            88  100  100         0        0        0        2        0        0       98
+point            94   23  100         0        0        0      100        0        0        0
+rock             88  100  100         0        0        0        0        0        0      100
+call_me          88    0    -         -        -        -        -        -        -        -
+three            88    0    -         -        -        -        -        -        -        -
+wave             88  100  100         0        0        0        0       39       23       61
+away             87    0    -         -        -        -        -        -        -        -
+
+== B. finger-state rates on master, % of hands (why a gesture misses)
+label        thumb index middle ring pinky  thumbHigh
+pinch           92   100   100    99   100      100
+rest           100   100   100   100   100      100
+curl            88   100   100    97    96       20
+move            66    99     2     0    50        0
+fist            13     6     0     0     0      100
+open_palm      100   100   100   100   100      100
+thumbs_up      100     0     0     0     0      100
+thumbs_down    100     0     0     0     0        0
+peace            1   100    99     0     0       91
+point            0   100     0     0     0       98
+rock             0   100     0   100   100       90
+call_me          -     -     -     -     -        -
+three            -     -     -     -     -        -
+wave            95   100   100   100   100       97
+away             -     -     -     -     -        -
+
+== C. whole video through the real chooser; % of scored time each meme is shown
+
+-- master
+label        expected   right%  first-right(s)  shown (% of scored time)
+pinch        stare         0          -        wizard 77, stop 23
+rest         stare         0          -        wizard 100
+curl         stare        13          -        wizard 87, stare 13
+move         stare         0          -        point 100
+fist         fistbump    100       0.00        fistbump 100
+open_palm    stop          0      never        wizard 100
+thumbs_up    thumbs      100       0.00        thumbs 100
+thumbs_down  stare         2          -        fistbump 98, stare 2
+peace        stare       100          -        stare 100
+point        point        23       0.00        stare 77, point 23
+rock         stare       100          -        stare 100
+call_me      shaka         0      never        stare 100
+three        stare       100          -        stare 100
+wave         stare         0          -        wizard 100
+away         stare       100          -        stare 100
+meme switches over the whole video: 32
+
+-- m3 patch
+label        expected   right%  first-right(s)  shown (% of scored time)
+pinch        stare         0          -        wizard 77, stop 23
+rest         stare         0          -        wizard 100
+curl         stare        13          -        wizard 87, stare 13
+move         stare         0          -        point 100
+fist         fistbump    100       0.00        fistbump 100
+open_palm    stop          0      never        wizard 100
+thumbs_up    thumbs      100       0.00        thumbs 100
+thumbs_down  stare         2          -        fistbump 98, stare 2
+peace        stare       100          -        stare 100
+point        point        23       0.00        stare 77, point 23
+rock         stare       100          -        stare 100
+call_me      shaka         0      never        stare 100
+three        stare       100          -        stare 100
+wave         stare         0          -        wizard 100
+away         stare       100          -        stare 100
+meme switches over the whole video: 32

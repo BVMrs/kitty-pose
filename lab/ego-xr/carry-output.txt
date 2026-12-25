@@ -1,0 +1,2 @@
+a_open_palm frames 125 | VIDEO found % 100 | IMAGE found % 100 | VIDEO-mode gestures {"openPalm+twoPalms":125}
+b_call_me frames 125 | VIDEO found % 100 | IMAGE found % 2 | VIDEO-mode gestures {"shaka":125}
