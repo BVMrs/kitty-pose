@@ -1,0 +1,6 @@
+point | true aspect (sized sample) | n=460
+  fires: fist 48.5%, none 25.0%, pointing 22.2%, openPalm 2.8%, thumbsUp 1.1%, shaka 0.4%
+  why:   index read as curled 66.5%, index only 22.2%, other finger read as extended 11.3%
+point | assumed 3:4 (all) | n=4583
+  fires: fist 53.4%, pointing 23.2%, none 20.2%, openPalm 1.6%, thumbsUp 1.1%, shaka 0.5%
+  why:   index read as curled 68.9%, index only 23.2%, other finger read as extended 7.9%

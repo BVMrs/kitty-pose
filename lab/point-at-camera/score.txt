@@ -1,0 +1,28 @@
+picked on even files: { t: 0.8, m: 0.025, rec: 0.6, e: 0.00875 }
+
+model found a hand:
+  v2 point: 92/100
+  v2 one: 91/100
+
+odd files only, hand found: share of images where the app's winning flag is ...
+class      n | today: pointing  fist  none | 3D rescue: pointing  fist  none
+v2 point   47 |  17.0  51.1  12.8 |  57.4  34.0   4.3
+v2 one     48 |  97.9   0.0   0.0 |  97.9   0.0   0.0
+v1 one     46 |  95.7   2.2   0.0 |  95.7   2.2   0.0
+v1 call    47 |   2.1   4.3  19.1 |   2.1   4.3  19.1
+v1 fist    42 |   0.0  97.6   0.0 |   0.0  97.6   0.0
+v1 four    43 |   0.0   0.0  86.0 |   0.0   0.0  86.0
+v1 like    39 |   0.0   2.6   0.0 |   7.7   0.0   0.0
+v1 ok      45 |   0.0   4.4  88.9 |   0.0   4.4  88.9
+v1 palm    50 |   2.0   2.0  14.0 |   4.0   2.0  14.0
+v1 peace   47 |   2.1   2.1  87.2 |   2.1   2.1  87.2
+v1 rock    42 |   2.4   2.4  90.5 |   2.4   2.4  90.5
+v1 stop    48 |   2.1   0.0  87.5 |   2.1   0.0  87.5
+v1 three   49 |   4.1   2.0  77.6 |   4.1   2.0  77.6
+
+extra pointing fires, mean of negative classes (odd files):   1.0 points
+
+all point images with a hand (both halves), n = 92  today: pointing  18.5, fist  46.7, none  21.7, openPalm  13.0
+  small hands: today pointing  13.3 | rescue  50.0 (n=30)
+  mid hands: today pointing  20.0 | rescue  53.3 (n=30)
+  large hands: today pointing  21.9 | rescue  71.9 (n=32)
