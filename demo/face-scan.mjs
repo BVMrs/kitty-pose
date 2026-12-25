@@ -113,7 +113,7 @@ function main(argv) {
     else if (!argv[i].startsWith("--") && !dir) dir = argv[i];
     else bad = true;
   }
-  if (!dir || bad) { console.error("usage: node demo/face-scan.mjs DIR [--sad REGEX] [--neutral REGEX] [--top N]"); return 2; }
+  if (!dir || bad || !Number.isInteger(top) || top < 1) { console.error("usage: node demo/face-scan.mjs DIR [--sad REGEX] [--neutral REGEX] [--top N]"); return 2; }
   const dumps = findDumps([resolve(dir)]).map(({ dump }) => ({ name: dump.clip.name, rows: frameRows(dump) }));
   if (!dumps.length) { console.error(`no dumps in ${dir}`); return 1; }
   const res = scan(dumps, { sad: new RegExp(sad, "i"), neutral: new RegExp(neutral, "i") });
