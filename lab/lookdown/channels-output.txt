@@ -1,0 +1,6 @@
+MV0_H-15 n=56: OutLeft 0.43 InRight 0.43 InLeft 0.01 OutRight 0.01 | pairA 0.43 pairB 0.01 | gazeSide>.5: 18
+MV0_H0 n=56: OutLeft 0.07 InRight 0.07 InLeft 0.06 OutRight 0.06 | pairA 0.07 pairB 0.06 | gazeSide>.5: 0
+MV0_H15 n=56: OutLeft 0.01 InRight 0.01 InLeft 0.43 OutRight 0.42 | pairA 0.01 pairB 0.43 | gazeSide>.5: 17
+V0_H-15 n=56: OutLeft 0.02 InRight 0.02 InLeft 0.26 OutRight 0.25 | pairA 0.02 pairB 0.26 | gazeSide>.5: 3
+V0_H0 n=56: OutLeft 0.15 InRight 0.15 InLeft 0.03 OutRight 0.02 | pairA 0.15 pairB 0.03 | gazeSide>.5: 0
+V0_H15 n=56: OutLeft 0.59 InRight 0.60 InLeft 0.00 OutRight 0.00 | pairA 0.59 pairB 0.00 | gazeSide>.5: 44

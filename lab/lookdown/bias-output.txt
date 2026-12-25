@@ -1,0 +1,9 @@
+glance median: A 0.51  B 0.36   n=112/112
+looking at camera, median: A 0.11  B 0.04
+gain on B | glance A | glance B | looking at camera (false)
+1 | 71/112 | 29/112 | 0/112
+1.2 | 71/112 | 46/112 | 0/112
+1.35 | 71/112 | 65/112 | 0/112
+1.5 | 71/112 | 72/112 | 0/112
+1.7 | 71/112 | 76/112 | 0/112
+level V0 faces with raised brows or wide eyes: 15, of which eyeWide>.3: 0

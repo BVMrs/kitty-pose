@@ -1,0 +1,35 @@
+
+## VIDEO mode, straight ahead (H0). percentiles 50 75 90 98
+V10: faces 56 | eyeLookDown 0.05 0.15 0.26 0.32 | blink(min L,R) 0.06 0.11 0.14 0.24 | squint 0.35 0.47 0.54 0.61 | blink>.55 0 | sleepy>=.35 0
+   shown: stare 45, close-stare 9, crying 2
+V0: faces 56 | eyeLookDown 0.11 0.22 0.30 0.52 | blink(min L,R) 0.09 0.14 0.19 0.23 | squint 0.36 0.44 0.54 0.61 | blink>.55 0 | sleepy>=.35 0
+   shown: stare 45, close-stare 10, crying 1
+V-10: faces 56 | eyeLookDown 0.24 0.40 0.49 0.71 | blink(min L,R) 0.16 0.18 0.25 0.32 | squint 0.38 0.47 0.53 0.56 | blink>.55 0 | sleepy>=.35 0
+   shown: stare 44, close-stare 11, crying 1
+paired V-10 - V0 blink (n=56): median 0.05, p10/p90 0.01 0.12, rose for 51
+paired V-10 - V0 squint (n=56): median 0.00, p10/p90 -0.06 0.09, rose for 30
+paired V10 - V0 blink (n=56): median -0.03, p10/p90 -0.07 0.01, rose for 10
+paired V10 - V0 squint (n=56): median -0.00, p10/p90 -0.05 0.05, rose for 26
+
+## STILL mode, straight ahead (H0). percentiles 50 75 90 98
+V10: faces 56 | eyeLookDown 0.05 0.14 0.23 0.30 | blink(min L,R) 0.06 0.10 0.13 0.22 | squint 0.35 0.47 0.54 0.65 | blink>.55 0 | sleepy>=.35 0
+   shown: stare 46, close-stare 9, crying 1
+V0: faces 56 | eyeLookDown 0.10 0.21 0.31 0.41 | blink(min L,R) 0.09 0.14 0.18 0.23 | squint 0.37 0.44 0.55 0.61 | blink>.55 0 | sleepy>=.35 0
+   shown: stare 45, close-stare 10, smile 1
+V-10: faces 56 | eyeLookDown 0.23 0.35 0.48 0.63 | blink(min L,R) 0.16 0.19 0.26 0.33 | squint 0.38 0.46 0.54 0.57 | blink>.55 0 | sleepy>=.35 0
+   shown: stare 45, close-stare 11
+paired V-10 - V0 blink (n=56): median 0.06, p10/p90 0.01 0.12, rose for 51
+paired V-10 - V0 squint (n=56): median 0.01, p10/p90 -0.07 0.11, rose for 30
+paired V10 - V0 blink (n=56): median -0.02, p10/p90 -0.07 0.01, rose for 11
+paired V10 - V0 squint (n=56): median -0.00, p10/p90 -0.07 0.06, rose for 27
+
+## sideways glance (VIDEO): gazeSide percentiles 50 75 90 98, side-eye shown
+V10 H-15: 0.29 0.37 0.48 0.68 | side-eye 7/56 | blink>.55 0
+V10 H0: 0.16 0.21 0.27 0.30 | side-eye 0/56 | blink>.55 0
+V10 H15: 0.61 0.67 0.77 0.83 | side-eye 41/56 | blink>.55 0
+V0 H-15: 0.26 0.35 0.40 0.59 | side-eye 4/56 | blink>.55 0
+V0 H0: 0.15 0.22 0.28 0.32 | side-eye 0/56 | blink>.55 0
+V0 H15: 0.59 0.66 0.76 0.81 | side-eye 43/56 | blink>.55 0
+V-10 H-15: 0.25 0.31 0.41 0.63 | side-eye 4/56 | blink>.55 0
+V-10 H0: 0.17 0.22 0.27 0.35 | side-eye 0/56 | blink>.55 0
+V-10 H15: 0.60 0.67 0.76 0.81 | side-eye 43/56 | blink>.55 0

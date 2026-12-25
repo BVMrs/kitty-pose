@@ -1,0 +1,11 @@
+--- a/memes.js
++++ b/memes.js
+@@ -164,7 +164,7 @@
+     browOuterUp: (g("browOuterUpLeft") + g("browOuterUpRight")) / 2,
+     browUp: Math.max(g("browOuterUpLeft"), g("browOuterUpRight"), g("browInnerUp")),
+     browDown: (g("browDownLeft") + g("browDownRight")) / 2,
+-    gazeSide: Math.max((g("eyeLookOutLeft") + g("eyeLookInRight")) / 2, (g("eyeLookInLeft") + g("eyeLookOutRight")) / 2),
++    gazeSide: Math.max((g("eyeLookOutLeft") + g("eyeLookInRight")) / 2, 1.5 * (g("eyeLookInLeft") + g("eyeLookOutRight")) / 2),
+     roll, yaw,
+   };
+ }
