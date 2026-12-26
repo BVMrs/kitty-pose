@@ -43,5 +43,10 @@
   "title": "Side-eye fires far more for a glance to one side than the other",
   "kind": "maintenance",
   "body": "Goal: side-eye responds equally to a glance left and right.\n\nWhy: on Columbia Gaze images the stock face model scores a 15 deg glance to the subject's right lower than the same pixels mirrored: side-eye shows 29/112 vs 71/112 (lab/2026-12-25-lookdown.md on agents/lab). A 1.5x gain on (eyeLookInLeft + eyeLookOutRight) evens it; patch in lab/lookdown/side-eye-gain.patch.\n\nAcceptance criteria:\n- The bias is confirmed on the phone (glance each way) or on a second set; if not confirmed, close with that note.\n- If confirmed, both directions show side-eye for a comparable glance, looking at the camera does not show it, and a test pins the two directions.\n- npm test passes."
+ },
+ {
+  "title": "Thinker pose with the index along the cheek shows \"you.\" instead of the thinking cat",
+  "kind": "maintenance",
+  "body": "Goal: the common thinker pose (index finger along the cheek, other fingers curled) shows the thinking cat.\n\nWhy: on 65 real hand-on-chin photos, think showed on 28; 6 were lost because handFeatures sets pointing, which vetoes think (lab/2026-12-25-chin-real.md on agents/lab). Turning the veto off gives 34/65, but may take \"you.\" away from real pointing at chin height, which is unmeasured.\n\nAcceptance criteria:\n- Confirmed on the phone first; if it does not reproduce, close with that note.\n- A rule shows think for index-along-cheek while a finger aimed at the camera in front of the chin still shows point, each pinned by a test.\n- npm test passes."
  }
 ]
