@@ -1,3 +1,5 @@
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ALL_LANDMARKS } from "../demo/face-trace.js";
@@ -59,4 +61,19 @@ test("scan handles more neutral frames than a function call takes arguments", ()
   assert.equal(r.neutralFrames, 300_000);
   assert.equal(r.threshold, 299_999 / 1e6);
   assert.equal(r.sadHit, 1);
+});
+
+test("CLI rejects a --top that is not a positive integer and prints the usage", () => {
+  const script = fileURLToPath(new URL("../demo/face-scan.mjs", import.meta.url));
+  const dir = fileURLToPath(new URL("fixtures/face", import.meta.url));
+  const run = (...args) => spawnSync(process.execPath, [script, dir, ...args], { encoding: "utf8" });
+  for (const args of [["--top"], ["--top", ""], ["--top", "abc"], ["--top", "0"], ["--top", "-3"], ["--top", "2.5"], ["--top", "Infinity"]]) {
+    const r = run(...args);
+    assert.equal(r.status, 2, args.join(" "));
+    assert.match(r.stderr, /^usage: /, args.join(" "));
+    assert.equal(r.stdout, "", args.join(" "));
+  }
+  const ok = run("--sad", "fear", "--neutral", "anger", "--top", "3");
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.equal(ok.stdout.trim().split("\n").length, 5); // 2 header lines + 3 features
 });
