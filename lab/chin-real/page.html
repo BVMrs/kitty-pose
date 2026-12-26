@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><title>chin-real</title>
+<script type="module">
+import { FaceLandmarker, HandLandmarker, FilesetResolver } from "./vendor/vision_bundle.mjs";
+const log = (m) => fetch("./log", { method: "POST", body: String(m) });
+try {
+  const load = async (n) => new Uint8Array(await (await fetch(`./vendor/models/${n}.task`)).arrayBuffer());
+  const [fb, hb] = [await load("face_landmarker"), await load("hand_landmarker")];
+  const fs = await FilesetResolver.forVisionTasks("./vendor/wasm");
+  const opts = (buf) => ({ baseOptions: { modelAssetBuffer: buf.slice(), delegate: "CPU" }, runningMode: "VIDEO" });
+  const face = await FaceLandmarker.createFromOptions(fs, { ...opts(fb), numFaces: 1, outputFaceBlendshapes: true });
+  const hand = await HandLandmarker.createFromOptions(fs, { ...opts(hb), numHands: 2 });
+  const cv = document.createElement("canvas"), cx = cv.getContext("2d");
+  const rows = []; let ts = 0, n = 0;
+  for (const file of await (await fetch("./list.json")).json()) {
+    const im = new Image(); im.src = `./img/${encodeURIComponent(file)}`; await im.decode();
+    const k = 960 / Math.max(im.width, im.height);
+    // Blank frames drop the previous photo's track, then the still is held (VIDEO mode, as in the app).
+    cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
+    cx.fillStyle = "#000"; cx.fillRect(0, 0, cv.width, cv.height);
+    for (let i = 0; i < 3; i++) { ts += 33; face.detectForVideo(cv, ts); hand.detectForVideo(cv, ts); }
+    cx.drawImage(im, 0, 0, cv.width, cv.height);
+    let fr, hr; for (let i = 0; i < 8; i++) { ts += 33; fr = face.detectForVideo(cv, ts); hr = hand.detectForVideo(cv, ts); }
+    const lm = fr.faceLandmarks?.[0];
+    rows.push({ file, w: cv.width, h: cv.height,
+      b: lm ? Object.fromEntries(fr.faceBlendshapes[0].categories.map((c) => [c.categoryName, +c.score.toFixed(4)])) : null,
+      lm: lm ? Object.fromEntries([1, 10, 33, 152, 234, 263, 454].map((i) => [i, [lm[i].x, lm[i].y]])) : null,
+      hands: hr.landmarks.map((h) => h.map((p) => [+p.x.toFixed(5), +p.y.toFixed(5), +p.z.toFixed(5)])) });
+    if (++n % 25 === 0) log(n);
+  }
+  await fetch("./result", { method: "POST", body: JSON.stringify(rows) });
+} catch (e) { log(e.stack || e); }
+</script>
